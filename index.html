@@ -206,7 +206,7 @@
   document.getElementById('login').addEventListener('submit',function(e){
     e.preventDefault();
     localStorage.setItem('matematica-login',JSON.stringify({id:this.id.value}));
-    fetch('http://localhost:8081/'+(window._mode||'login'),{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).catch(function(){});
+fetch('/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).then(function(r){return r.text()}).then(function(t){alert(t.trim()==='login ok'?'Login realizado!':t)}).catch(function(){alert('Erro no login')});
   });
 </script>
 
@@ -235,7 +235,7 @@
 <h2>Cadastro</h2>
 <form id="cadastro-form" style="display:grid;gap:.7rem">
 <input name="nome" placeholder="Nome" required><input name="sobrenome" placeholder="Sobrenome" required>
-<input name="idade" type="number" placeholder="Idade" required><input name="email" type="email" placeholder="E-mail" required>
+<input name="telefone" type="tel" placeholder="Telefone (WhatsApp)" required><input name="idade" type="number" placeholder="Idade" required><input name="email" type="email" placeholder="E-mail" required>
 <input name="senha" type="password" placeholder="Senha" required><input name="confirma" type="password" placeholder="Confirme a senha" required>
 <button type="submit" style="background:#f2c14e;border:0;padding:.6rem;border-radius:8px;cursor:pointer">Cadastrar</button>
 <button type="button" id="cadastro-fechar" style="background:transparent;color:#f2c14e;border:1px solid #f2c14e;padding:.5rem;border-radius:8px;cursor:pointer">Voltar</button>
@@ -245,8 +245,8 @@ document.getElementById('signin').addEventListener('click',function(e){e.prevent
 document.getElementById('cadastro-fechar').addEventListener('click',function(){document.getElementById('cadastro').style.display='none';});
 document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;
  if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}
- fetch('/cadastro',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,senha:f.senha.value})}).catch(function(){});
- fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value})}).catch(function(){});document.getElementById('cadastro-msg').textContent='Confira seu e-mail para confirmar o cadastro.';});
+ fetch('/cadastro',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value})}).catch(function(){});
+fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,telefone:f.telefone.value,senha:f.senha.value})}).then(function(r){return r.text().then(function(t){document.getElementById('cadastro-msg').textContent=r.ok?'Cadastro recebido! Confira sua caixa de entrada e tambem o lixo eletronico/junk/spam para confirmar o e-mail.':t;})}).catch(function(){document.getElementById('cadastro-msg').textContent='Erro ao cadastrar.'});
 </script>
 </body>
 </html>

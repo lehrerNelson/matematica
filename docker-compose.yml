@@ -11,15 +11,17 @@ services:
     networks: [interna]
   auth:
     build: ./auth
-    volumes: ["./auth/ssmtp.conf:/etc/ssmtp/ssmtp.conf:ro","./dados:/dados"]
+    env_file: [.env]
+    volumes: ["./dados:/dados"]
     networks: [interna]
   arquivario:
     build: ./arquivario
+    env_file: [.env]
     volumes: ["./dados:/dados"]
     networks: [interna]
   postgres:
     image: postgres:alpine
-    environment: ["POSTGRES_DB=matematica","POSTGRES_USER=nelson","POSTGRES_PASSWORD=trocar"]
+    env_file: [.env]
     volumes: ["pgdados:/var/lib/postgresql"]
     networks: [interna]
 networks: {interna: {}}
