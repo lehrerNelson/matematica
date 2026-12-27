@@ -34,6 +34,17 @@
   <p class="sub">Licenciando em Matemática, 7º período.</p>
   <div class="rule"></div>
   <p class="lead">Bem-vindo! Este espaço está nascendo para reunir materiais de estudo, exercícios resolvidos e desafios para quem quer enxergar a beleza por trás dos números. Em breve, novos conteúdos por aqui.</p>
+
+  <section style="text-align:left;margin-top:2.2rem;width:100%">
+    <h2 style="font-weight:normal;color:#f2c14e">GeoGebra</h2>
+    <div id="ggb" style="margin-top:.8rem;border:1px solid rgba(242,193,78,.45);border-radius:12px;overflow:hidden;background:#fff"></div>
+  </section>
+<script src="https://www.geogebra.org/apps/deployggb-element.js"></script>
+<script>
+  var params={"appName":"graphing","width":900,"height":520,"showToolBar":true,"showAlgebraInput":true,"showMenuBar":true,"language":"pt"};
+  var applet=new GGBApplet(params,true);
+  window.addEventListener("load",function(){applet.inject('ggb');});
+</script>
   <section class="cards">
     <article class="card"><div class="icon">∑</div><h2>Materiais</h2><p>Resumos e anotações de aula, organizados por tema.</p></article>
     <article class="card"><div class="icon">√</div><h2>Exercícios</h2><p>Listas comentadas, passo a passo, sem mistério.</p></article>
