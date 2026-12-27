@@ -1,7 +1,26 @@
 services:
+  apache:
+    image: httpd:alpine
+    ports: ["8000:80"]
+    volumes: ["./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro"]
+    depends_on: [web, auth]
+    networks: [interna]
+  web:
+    build: ./web
+    volumes: ["./:/srv/site:ro"]
+    networks: [interna]
   auth:
     build: ./auth
-    ports:
-      - "8081:8081"
-    volumes:
-      - ./auth/ssmtp.conf:/etc/ssmtp/ssmtp.conf:ro
+    volumes: ["./auth/ssmtp.conf:/etc/ssmtp/ssmtp.conf:ro","dados:/dados"]
+    networks: [interna]
+  arquivario:
+    build: ./arquivario
+    volumes: ["dados:/dados"]
+    networks: [interna]
+  postgres:
+    image: postgres:alpine
+    environment: ["POSTGRES_DB=matematica","POSTGRES_USER=nelson","POSTGRES_PASSWORD=trocar"]
+    volumes: ["pgdados:/var/lib/postgresql"]
+    networks: [interna]
+networks: {interna: {}}
+volumes: {dados: {}, pgdados: {}}
