@@ -68,7 +68,7 @@
 
   <section style="text-align:left;margin-top:2.6rem;width:100%">
     <h2 style="font-weight:normal;color:#f2c14e">Archiv em ação</h2>
-    <pre id="term" style="background:#050a1f;border:1px solid rgba(242,193,78,.45);border-radius:12px;padding:1rem 1.1rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace;font-size:1.12rem;line-height:1.6;color:#39ff14;white-space:pre-wrap;width:min(100%,34rem);aspect-ratio:1/1;overflow:hidden;box-sizing:border-box"></pre>
+    <pre id="term" style="background:#050a1f;border:1px solid rgba(242,193,78,.45);border-radius:12px;padding:1rem 1.1rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace;font-size:1.35rem;line-height:1.65;color:#39ff14;white-space:pre-wrap;width:100%;aspect-ratio:16/10;overflow:hidden;box-sizing:border-box"></pre>
   </section>
 <script>
 (function(){
@@ -98,13 +98,13 @@
       var line=lines[li],ci=0,prefix=lines.slice(0,li).join("\n")+(li?"\n":"");
       if(line.charAt(0)==='$'){
         (function type(){
-          el.textContent=prefix+line.slice(0,ci)+"▌";
+          el.innerHTML=(prefix+line.slice(0,ci)+"▌").replace(/([\u0590-\u05FF]+)/g,'<span style="font-size:1.5em">$1</span>');
           ci++;
           if(ci<=line.length)setTimeout(type,45+Math.random()*70);
           else{li++;setTimeout(nextLine,350);}
         })();
       }else{
-        el.textContent=prefix+line+"▌";
+        el.innerHTML=(prefix+line+"▌").replace(/([\u0590-\u05FF]+)/g,'<span style="font-size:1.5em">$1</span>');
         li++;setTimeout(nextLine,line?520:260);
       }
     }
@@ -144,7 +144,7 @@
    function frame(now){
      var t=Math.min((now-start)/2600,1),a=t*Math.PI*2;
      x.clearRect(0,0,c.width,c.height);
-     x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;
+     x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;x.shadowColor='#ff7a00';x.shadowBlur=18;
      x.font='15px Georgia,serif';
      x.beginPath();x.moveTo(cx-R-24,cy);x.lineTo(cx+R+24,cy);x.moveTo(cx,cy+R+24);x.lineTo(cx,cy-R-24);x.stroke();
      x.beginPath();x.arc(cx,cy,R,0,-a,true);x.stroke();
@@ -153,10 +153,13 @@
      x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.lineTo(px,py);x.stroke();
      x.beginPath();x.arc(px,py,4,0,7);x.fill();
      var labels=[['0',0],['π/6',Math.PI/6],['π/4',Math.PI/4],['π/3',Math.PI/3],['π/2',Math.PI/2],['2π/3',2*Math.PI/3],['3π/4',3*Math.PI/4],['5π/6',5*Math.PI/6],['π',Math.PI],['7π/6',7*Math.PI/6],['5π/4',5*Math.PI/4],['4π/3',4*Math.PI/3],['3π/2',3*Math.PI/2],['5π/3',5*Math.PI/3],['7π/4',7*Math.PI/4],['11π/6',11*Math.PI/6],['2π',2*Math.PI]];
-     labels.forEach(function(L){if(a>=L[1]-0.01){var lx=cx+(R+18)*Math.cos(L[1]),ly=cy-(R+18)*Math.sin(L[1]);x.fillText(L[0],lx-10,ly+5);}});
+     labels.forEach(function(L){if(a>=L[1]-0.01){var lx=cx+(R+34)*Math.cos(L[1]),ly=cy-(R+34)*Math.sin(L[1]);x.fillText(L[0],lx-10,ly+5);}});
      x.fillText('cos θ',(cx+px)/2-18,cy+18);
      x.fillText('sen θ',px+8,(cy+py)/2);
      x.fillText('1',(cx+px)/2, (cy+py)/2-8);
+     var ca=Math.cos(a),sa=Math.sin(a);
+     if(Math.abs(ca)>0.08){var sx=cx+R/ca;x.beginPath();x.moveTo(cx,cy);x.lineTo(sx,cy);x.stroke();x.fillText('sec θ',(cx+sx)/2-16,cy-8);}
+     if(Math.abs(sa)>0.08){var sy=cy-R/sa;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx,sy);x.stroke();x.fillText('cossec θ',cx+8,(cy+sy)/2);}
      if(t<1)anim=requestAnimationFrame(frame);
      else x.clearRect(0,0,c.width,c.height);
    }
