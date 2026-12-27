@@ -201,7 +201,6 @@
   <button type="submit" style="padding:.35rem .7rem;border-radius:6px;border:0;background:#f2c14e;color:#0f2027;cursor:pointer;font-size:.85rem">Login</button>
   <button type="button" id="signin" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Sign in</button>
 </form>
-<script>document.getElementById('signin').addEventListener('click',function(){window._mode='cadastro';document.getElementById('login').requestSubmit();});</script>
 <script>
   document.getElementById('login').addEventListener('submit',function(e){
     e.preventDefault();
@@ -241,12 +240,9 @@ fetch('/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:t
 <button type="button" id="cadastro-fechar" style="background:transparent;color:#f2c14e;border:1px solid #f2c14e;padding:.5rem;border-radius:8px;cursor:pointer">Voltar</button>
 </form><p id="cadastro-msg"></p></div>
 <script>
-document.getElementById('signin').addEventListener('click',function(e){e.preventDefault();document.getElementById('cadastro').style.display='block';});
+document.getElementById('signin').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var lf=document.getElementById('login');var cf=document.getElementById('cadastro-form');var id=(lf.id.value||'').trim();if(id.indexOf('@')>=0)cf.email.value=id.toLowerCase();else if(id)cf.telefone.value=id;if(lf.senha.value){cf.senha.value=lf.senha.value;cf.confirma.value=lf.senha.value;}document.getElementById('cadastro').style.display='block';});
 document.getElementById('cadastro-fechar').addEventListener('click',function(){document.getElementById('cadastro').style.display='none';});
-document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;
- if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}
- fetch('/cadastro',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value})}).catch(function(){});
-fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,telefone:f.telefone.value,senha:f.senha.value})}).then(function(r){return r.text().then(function(t){document.getElementById('cadastro-msg').textContent=r.ok?'Cadastro recebido! Confira sua caixa de entrada e tambem o lixo eletronico/junk/spam para confirmar o e-mail.':t;})}).catch(function(){document.getElementById('cadastro-msg').textContent='Erro ao cadastrar.'});
+document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,telefone:f.telefone.value,senha:f.senha.value})}).then(function(r){return r.text().then(function(t){if(r.ok){fetch('/cadastro',{method:'POST',body:new URLSearchParams({email:f.email.value})}).catch(function(){});document.getElementById('cadastro-msg').textContent='Cadastro recebido! Confira sua caixa de entrada e tambem o lixo eletronico/junk/spam para confirmar o e-mail.';}else{document.getElementById('cadastro-msg').textContent='Erro: '+t.trim();}})}).catch(function(){document.getElementById('cadastro-msg').textContent='Erro ao cadastrar.'});});
 </script>
 </body>
 </html>
