@@ -71,53 +71,7 @@
   </section>
 
   <section style="text-align:left;margin-top:2.6rem;width:100%">
-    <h2 style="font-weight:normal;color:#f2c14e">Archiv em ação</h2>
-    <div style="position:relative"><pre id="term" style="background:#050a1f;border:1px solid rgba(242,193,78,.45);border-radius:12px;padding:1rem 1.1rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace;font-size:0.95rem;line-height:1.65;color:#39ff14;white-space:pre-wrap;width:100%;aspect-ratio:16/10;overflow:hidden;box-sizing:border-box"></pre><canvas id="game-in-term" width="640" height="400" style="display:none;position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);border-radius:12px;background:#050a1f"></canvas></div>
-  </section>
-<script>
-(function(){
-  var lines=[
-    "$ archiv -ic segredo.txt",
-    "Senha: [******]",
-    "criptografando... 100%",
-    "segredo.txt.cipher  segredo.txt.key",
-    "",
-    "$ archiv -icz relatorio.pdf planilha.xlsx",
-    "Senha: [******]",
-    "zipando e criptografando... 100%",
-    "relatorio.pdf.zip (zip com senha)",
-    "",
-    "$ archiv -d segredo.txt.cipher segredo.txt.key",
-    "descriptografando... 100%",
-    "segredo.decipher.txt",
-    "",
-    "$ archiv -t 50 | head -2",
-    "שיאאאתארהוויאחמואאאיורםאכולםי"
-  ];
-  var el=document.getElementById('term');
-  function play(){
-    var li=0;
-    function nextLine(){
-      if(li>=lines.length){setTimeout(play,4000);return;}
-      var line=lines[li],ci=0,prefix=lines.slice(0,li).join("\n")+(li?"\n":"");
-      if(line.charAt(0)==='$'){
-        (function type(){
-          el.innerHTML=(prefix+line.slice(0,ci)+"▌").replace(/([\u0590-\u05FF]+)/g,'<span style="font-size:1.5em">$1</span>');
-          ci++;
-          if(ci<=line.length)setTimeout(type,45+Math.random()*70);
-          else{li++;setTimeout(nextLine,350);}
-        })();
-      }else{
-        el.innerHTML=(prefix+line+"▌").replace(/([\u0590-\u05FF]+)/g,'<span style="font-size:1.5em">$1</span>');
-        li++;setTimeout(nextLine,line?520:260);
-      }
-    }
-    nextLine();
-  }
-  play();
-})();
-</script>
-</main>
+    </main>
 <footer>
   Nelson Leme de Almeida Junior · Página em construção — volte logo!<br>
   <a href="https://www.pucpr.br" target="_blank" rel="noopener" title="PUCPR" aria-label="PUCPR" style="display:inline-block;margin-top:.8rem">
@@ -274,33 +228,8 @@
   })();
 </script>
 
-<button id="game-btn" style="position:fixed;left:1rem;bottom:1rem;z-index:11;padding:.55rem 1rem;border-radius:999px;border:1px solid #39ff14;background:rgba(5,10,31,.9);color:#39ff14;cursor:pointer;font-family:ui-monospace,monospace">8bit games</button>
-<div id="game-win" style="display:none;position:fixed;inset:8% 10%;z-index:20;background:#050a1f;border:1px solid #39ff14;border-radius:12px;padding:1rem">
-<button id="game-play" style="float:left;background:#39ff14;color:#000;border:0;border-radius:6px;cursor:pointer;padding:.3rem .8rem">PLAY</button><button id="game-close" style="float:right;background:transparent;color:#39ff14;border:1px solid #39ff14;border-radius:6px;cursor:pointer">Esc ✕</button><canvas id="game" width="640" height="440" style="width:100%;height:calc(100% - 2rem);background:#000"></canvas>
-<div style="color:#39ff14;font-family:ui-monospace,monospace;font-size:.85rem">← → mover · espaço/clique disparar · Esc fechar</div></div>
-<script>
-(function(){var win=document.getElementById('game-win'),cv=document.getElementById('game-in-term'),g=cv.getContext('2d'),run=false,px=320,bullets=[],aliens=[],keys={},score=0;
-function reset(){aliens=[];for(var r=0;r<5;r++)for(var c=0;c<11;c++)aliens.push({x:80+c*44,y:70+r*36});bullets=[];score=0;}
-function shoot(){bullets.push({x:px,y:400});}
-document.getElementById('game-btn').addEventListener('click',function(e){e.stopPropagation();var term=document.getElementById('term');term.scrollIntoView({behavior:'smooth'});term.textContent='$ ';var seq='clear',i=0;var iv=setInterval(function(){term.textContent='$ '+seq.slice(0,++i);if(i>=seq.length){clearInterval(iv);setTimeout(function(){term.textContent='$ ';var seq2='./spaceInvaders',j=0;var iv2=setInterval(function(){term.textContent='$ '+seq2.slice(0,++j);if(j>=seq2.length)clearInterval(iv2);},90);},400);}},90);var r=term.getBoundingClientRect();win.style.left=r.left+'px';win.style.top=r.top+'px';win.style.width=r.width+'px';win.style.height=r.height+'px';win.style.inset='auto';var gt=document.getElementById('game-in-term');setTimeout(function(){gt.style.display='block';},2600);win.style.display='none';win.tabIndex=-1;win.focus();run=false;g.fillStyle='#000';g.fillRect(0,0,640,440);g.fillStyle='#39ff14';g.font='28px monospace';g.fillText('SPACE INVADERS',180,180);g.font='18px monospace';g.fillStyle='#ffd23e';g.fillText('PLAY',285,230);g.fillStyle='#ff4d4d';g.fillText('EXIT',285,270);});
-cv.addEventListener('click',function(e){e.stopPropagation();var r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*400/r.height;if(!run&&y>195&&y<245){run=true;reset();loop();}else if(!run&&y>=245&&y<290){cv.style.display='none';}else if(run)shoot();});
-cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*640;});
-document.getElementById('game-play').addEventListener('click',function(){run=true;reset();loop();});document.getElementById('game-close').addEventListener('click',function(){document.getElementById('game-in-term').style.display='none';run=false;});document.addEventListener('keydown',function(e){keys[e.key]=true;if(run&&e.key===' '){e.preventDefault();shoot();}if(e.key==='Escape'||e.keyCode===27){win.style.display='none';run=false;}});
-addEventListener('keyup',function(e){keys[e.key]=false;});
-var dir=1,tick=0;
-function loop(){if(!run)return;tick++;
- if(keys['ArrowLeft'])px-=5;if(keys['ArrowRight'])px+=5;px=Math.max(20,Math.min(620,px));
- if(tick%30===0){var edge=false;aliens.forEach(function(a){a.x+=dir*8;if(a.x>600||a.x<30)edge=true;});if(edge){dir*=-1;aliens.forEach(function(a){a.y+=14;});}}
- bullets=bullets.filter(function(b){b.y-=7;return b.y>0;});
- bullets.forEach(function(b){aliens=aliens.filter(function(a){var hit=Math.abs(a.x-b.x)<22&&Math.abs(a.y-b.y)<16;if(hit)score+=10;return !hit;});});
- g.fillStyle='#000';g.fillRect(0,0,640,440);g.fillStyle='#39ff14';g.font='16px monospace';g.fillText('SCORE '+score,16,24);
- aliens.forEach(function(a){g.fillRect(a.x-10,a.y-5,20,10);g.fillRect(a.x-14,a.y+5,6,5);g.fillRect(a.x+8,a.y+5,6,5);});
- g.fillStyle='#39ff14';[110,250,390,530].forEach(function(sx){g.fillRect(sx-28,340,56,28);});g.beginPath();g.moveTo(px,392);g.lineTo(px-22,420);g.lineTo(px+22,420);g.closePath();g.fill();
- bullets.forEach(function(b){g.fillRect(b.x-2,b.y-10,4,14);});
- if(!aliens.length)reset();
- requestAnimationFrame(loop);}
-})();
-</script>
+
+
 
 <div id="cadastro" style="display:none;position:fixed;inset:15% 25%;z-index:30;background:#0f2027;border:1px solid #f2c14e;border-radius:14px;padding:1.5rem;color:#fff">
 <h2>Cadastro</h2>
