@@ -1,27 +1,14 @@
-#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <time.h>
+#include <ctype.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
-#include <time.h>
 static void sendall(int c,const char*s){send(c,s,strlen(s),0);}
-int main(void){
- int srv=socket(AF_INET,SOCK_STREAM,0),on=1;setsockopt(srv,SOL_SOCKET,SO_REUSEADDR,&on,sizeof on);
- struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_addr.s_addr=INADDR_ANY;a.sin_port=htons(8081);
- if(bind(srv,(struct sockaddr*)&a,sizeof a)||listen(srv,16)){perror("bind");return 1;}
- for(;;){int c=accept(srv,NULL,NULL);if(c<0)continue;char buf[8192]={0};recv(c,buf,sizeof buf-1,0);
-  char email[256]={0};char*p=strstr(buf,"email=");
-  if(p){sscanf(p+6,"%255[^& \r\n]",email);
-   char code[8];snprintf(code,sizeof code,"%06d",(int)((time(NULL)*1103515245+12345)%1000000));
-   char cmd[1024];snprintf(cmd,sizeof cmd,
-    "printf 'Subject: Confirme seu e-mail\\n\\nSeu codigo: %s\\n' | ssmtp '%s'",code,email);
-   system(cmd);
-   char cmd2[1024];snprintf(cmd2,sizeof cmd2,
-    "printf 'Subject: Nova inscricao no site de matematica\n\nNovo cadastro: %s\n' | ssmtp 'almeida.junior.nelson@escola.pr.gov.br'",email);
-   system(cmd2);
-   sendall(c,"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\n\r\ncodigo enviado\n");
-  }else sendall(c,"HTTP/1.1 400 Bad Request\r\nAccess-Control-Allow-Origin: *\r\n\r\nemail ausente\n");
-  close(c);}
-}
+static void param(const char*buf,const char*name,char*out,size_t n){out[0]=0;char pat[64];snprintf(pat,sizeof pat,"%s=",name);const char*p=strstr(buf,pat);if(!p)return;p+=strlen(pat);size_t i=0;while(*p&&*p!='&'&&*p!=' '&&i+1<n){if(*p=='%'&&isxdigit(p[1])&&isxdigit(p[2])){char h[3]={p[1],p[2],0};out[i++]=(char)strtol(h,0,16);p+=3;}else if(*p=='+'){out[i++]=' ';p++;}else out[i++]=*p++;}out[i]=0;}
+static int valido(const char*e){for(const char*p=e;*p;p++)if(!(isalnum((unsigned char)*p)||strchr("@._%+-",*p)))return 0;return strchr(e,'@')!=0;}
+int main(){int s=socket(AF_INET,SOCK_STREAM,0);int o=1;setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&o,sizeof o);struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(8081);a.sin_addr.s_addr=INADDR_ANY;bind(s,(void*)&a,sizeof a);listen(s,16);srand(time(0)^getpid());while(1){int c=accept(s,0,0);char buf[4096]={0};recv(c,buf,sizeof buf-1,0);char email[256],token[128];param(buf,"email",email,sizeof email);param(buf,"token",token,sizeof token);const char*base=getenv("BASE_URL");if(!base)base="https://glowing-happiness-p7pgrxpj656jhrp65-8000.app.github.dev";
+if(strstr(buf,"/confirmar")&&valido(email)&&token[0]){int ok=0;FILE*f=fopen("/dados/tokens.txt","r");if(f){char l[512];while(fgets(l,sizeof l,f)){char e[256],t[128];if(sscanf(l,"%255[^\t]\t%127s",e,t)==2&&!strcmp(e,email)&&!strcmp(t,token))ok=1;}fclose(f);}if(ok){FILE*g=fopen("/dados/confirmados.txt","a");if(g){fprintf(g,"%s\tconfirmado\n",email);fclose(g);}sendall(c,"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<h1>E-mail confirmado!</h1><p>Seu cadastro foi confirmado.</p>\n");}else sendall(c,"HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\n\r\ntoken invalido\n");}
+else if(valido(email)){char code[7];snprintf(code,sizeof code,"%06d",rand()%1000000);char tok[33];for(int i=0;i<32;i++)tok[i]="0123456789abcdef"[rand()%16];tok[32]=0;FILE*f=fopen("/dados/tokens.txt","a");if(f){fprintf(f,"%s\t%s\n",email,tok);fclose(f);}char cmd[2048];snprintf(cmd,sizeof cmd,"printf 'Subject: Confirme seu e-mail\\n\\nSeu codigo: %s\\nConfirme pelo link: %s/confirmar?email=%s&token=%s\\n' | ssmtp '%s'",code,base,email,tok,email);system(cmd);char cmd2[1024];snprintf(cmd2,sizeof cmd2,"printf 'Subject: Nova inscricao no site de matematica\\n\\nNovo cadastro: %s\\n' | ssmtp 'almeida.junior.nelson@escola.pr.gov.br'",email);system(cmd2);sendall(c,"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\n\r\ncodigo enviado\n");}else sendall(c,"HTTP/1.1 400 Bad Request\r\nAccess-Control-Allow-Origin: *\r\n\r\nemail ausente\n");close(c);}return 0;}
