@@ -171,7 +171,9 @@
    if(anim)cancelAnimationFrame(anim);
    function frame(now){
      var t=Math.min((now-start)/4200,1),a=t*Math.PI*2;
-     x.clearRect(0,0,c.width,c.height);x.globalAlpha=t<0.85?1:Math.max(0,(1-t)/0.15);
+     x.clearRect(0,0,c.width,c.height);x.save();var gr=x.createRadialGradient(cx,cy,R*0.4,cx,cy,Math.max(c.width,c.height)*0.75);
+     gr.addColorStop(0,'rgba(0,0,10,0)');gr.addColorStop(1,'rgba(0,0,10,0.65)');
+     x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);x.restore();x.globalAlpha=t<0.85?1:Math.max(0,(1-t)/0.15);
      if(mouse.moved){var d=Math.hypot(mouse.x-cx,mouse.y-cy);x.globalAlpha*=d<=R?1:Math.max(0,1-(d-R)/120);}
      x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;x.shadowColor='#ff7a00';x.shadowBlur=18;
      x.font='15px Georgia,serif';
@@ -182,14 +184,14 @@
        x.save();x.strokeStyle=f%2?'#ff7a00':'#ffd23e';x.lineWidth=2;x.beginPath();x.moveTo(fx,fy);
        x.quadraticCurveTo(fx+grav.x*fh*0.6+3,fy+grav.y*fh*0.6,fx+grav.x*fh,fy+grav.y*fh);x.stroke();x.restore();}
      x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
-     x.save();x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.stroke();x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.restore();
+     x.save();x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.lineTo(px,py);x.lineTo(cx,py);x.closePath();x.stroke();x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.restore();
      x.beginPath();x.arc(px,py,4,0,7);x.fill();
      for(var sp=0;sp<10;sp++){var sa2=Math.random()*Math.PI*2,sl=6+Math.random()*14;
        x.save();x.strokeStyle='#ffd23e';x.lineWidth=1;x.beginPath();x.moveTo(px,py);
        x.lineTo(px+Math.cos(sa2)*sl,py+Math.sin(sa2)*sl);x.stroke();x.restore();}
      var labels=[['0',0],['π/6',Math.PI/6],['π/4',Math.PI/4],['π/3',Math.PI/3],['π/2',Math.PI/2],['2π/3',2*Math.PI/3],['3π/4',3*Math.PI/4],['5π/6',5*Math.PI/6],['π',Math.PI],['7π/6',7*Math.PI/6],['5π/4',5*Math.PI/4],['4π/3',4*Math.PI/3],['3π/2',3*Math.PI/2],['5π/3',5*Math.PI/3],['7π/4',7*Math.PI/4],['11π/6',11*Math.PI/6],['2π',2*Math.PI]];
      labels.forEach(function(L){if(a>=L[1]-0.01){var lx=cx+(R+34)*Math.cos(L[1]),ly=cy-(R+34)*Math.sin(L[1]);x.fillText(L[0],lx-10,ly+5);}});
-     x.fillText('cateto adjacente = cos θ',(cx+px)/2-70,cy+22);
+     x.fillText('cateto adjacente = cos θ',(cx+px)/2-70,cy+30);
      x.fillText('sen θ',px+8,(cy+py)/2);
      x.fillText('1',(cx+px)/2, (cy+py)/2-8);x.fillText(Math.round(a*180/Math.PI)+'°',cx+10,cy-10);
      var ca=Math.cos(a),sa=Math.sin(a),j=function(){return (Math.random()-0.5)*6;};
@@ -205,7 +207,9 @@
      if(Math.abs(sa)>0.7){var sy=cy-R/sa;trembling(cx,sy,'cossec θ',cx+8,(cy+sy)/2);}
      if(Math.abs(sa)>0.7){var tx=px+(py-cy)*(ca/sa);trembling(px,py,'cotg θ',px+8,py-8);}
      if(t<1)anim=requestAnimationFrame(frame);
-     else x.clearRect(0,0,c.width,c.height);x.globalAlpha=t<0.85?1:Math.max(0,(1-t)/0.15);
+     else x.clearRect(0,0,c.width,c.height);x.save();var gr=x.createRadialGradient(cx,cy,R*0.4,cx,cy,Math.max(c.width,c.height)*0.75);
+     gr.addColorStop(0,'rgba(0,0,10,0)');gr.addColorStop(1,'rgba(0,0,10,0.65)');
+     x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);x.restore();x.globalAlpha=t<0.85?1:Math.max(0,(1-t)/0.15);
      if(mouse.moved){var d=Math.hypot(mouse.x-cx,mouse.y-cy);x.globalAlpha*=d<=R?1:Math.max(0,1-(d-R)/120);}
    }
    anim=requestAnimationFrame(frame);
