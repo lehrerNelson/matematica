@@ -165,7 +165,7 @@
        x.globalAlpha=(t<0.9?1:Math.max(0,(1-t)/0.1))*scrollFade;
        x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=1.5;
        var rot=a*1.5;
-       function proj(lat,lon){var X=Math.cos(lat)*Math.sin(lon+rot),Y=Math.sin(lat),Z=Math.cos(lat)*Math.cos(lon+rot);return [cx+R*X,cy-R*Y,Z];}
+       function proj(lat,lon){var X=Math.cos(lat)*Math.sin(lon+rot),Y=Math.sin(lat),Z=Math.cos(lat)*Math.cos(lon+rot);var tilt=0.42,Y2=Y*Math.cos(tilt)-Z*Math.sin(tilt);return [cx+R*X,cy-R*Y2,Z];}
        for(var la=-60;la<=60;la+=30){x.beginPath();for(var lo=0;lo<=360;lo+=6){var q=proj(la*Math.PI/180,lo*Math.PI/180);if(lo===0)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1]);}x.stroke();}
        for(var lo2=0;lo2<360;lo2+=30){x.beginPath();for(var la2=-90;la2<=90;la2+=6){var q2=proj(la2*Math.PI/180,lo2*Math.PI/180);if(la2===-90)x.moveTo(q2[0],q2[1]);else x.lineTo(q2[0],q2[1]);}x.stroke();}
        x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
@@ -175,7 +175,7 @@
          x.beginPath();x.moveTo(cx,cy);x.lineTo(q3[0],q3[1]);x.stroke();
          x.beginPath();x.moveTo(q3[0],q3[1]);x.lineTo(q3[0]+nx*26,q3[1]+ny*26);x.stroke();
          x.beginPath();x.arc(q3[0]+nx*26,q3[1]+ny*26,2.5,0,7);x.fill();}
-       x.fillText('1',cx+8,cy-8);x.fillText('∮ E·n̂ dA',cx-R,cy+R+34);
+       x.fillText('1',cx+8,cy-8);x.fillText('θ='+Math.round(a*180/Math.PI)+'° φ=24°',cx-R,cy-R-18);[-60,-30,0,30,60].forEach(function(dg){var qq=proj(dg*Math.PI/180,0);x.fillText(dg+'°',cx+R+8,qq[1]+4);});x.fillText('∮ E·n̂ dA',cx-R,cy+R+34);
        if(t<1)anim=requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height);
        return;
      }
