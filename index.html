@@ -245,8 +245,8 @@ document.getElementById('signin').addEventListener('click',function(e){e.prevent
 document.getElementById('cadastro-fechar').addEventListener('click',function(){document.getElementById('cadastro').style.display='none';});
 document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;
  if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}
- fetch('http://localhost:8081/cadastro',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,senha:f.senha.value})}).catch(function(){});
- document.getElementById('cadastro-msg').textContent='Confira seu e-mail para confirmar o cadastro.';});
+ fetch('/cadastro',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,senha:f.senha.value})}).catch(function(){});
+ fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value})}).catch(function(){});document.getElementById('cadastro-msg').textContent='Confira seu e-mail para confirmar o cadastro.';});
 </script>
 </body>
 </html>
