@@ -7,7 +7,7 @@
 <meta name="description" content="Site de matemática de Nelson, licenciando em Matemática, 7º período: materiais, exercícios e desafios.">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:Georgia,'Times New Roman',serif;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);color:#f5f1e6;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem;overflow-x:hidden}
+  body{font-size:19px;font-family:Georgia,'Times New Roman',serif;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);color:#f5f1e6;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem;overflow-x:hidden}
   .symbols{position:fixed;inset:0;pointer-events:none;opacity:.10;font-size:2.2rem;line-height:2.4;letter-spacing:1.2rem;word-break:break-all;padding:1rem}
   main{position:relative;max-width:760px}
   .pi{font-size:5rem;line-height:1;color:#f2c14e;text-shadow:0 4px 24px rgba(242,193,78,.45)}
@@ -68,7 +68,7 @@
 
   <section style="text-align:left;margin-top:2.6rem;width:100%">
     <h2 style="font-weight:normal;color:#f2c14e">Archiv em ação</h2>
-    <pre id="term" style="background:#050a1f;border:1px solid rgba(242,193,78,.45);border-radius:12px;padding:1rem 1.1rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace;font-size:.92rem;line-height:1.55;color:#39ff14;white-space:pre-wrap;width:min(100%,34rem);aspect-ratio:1/1;overflow:hidden;box-sizing:border-box"></pre>
+    <pre id="term" style="background:#050a1f;border:1px solid rgba(242,193,78,.45);border-radius:12px;padding:1rem 1.1rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace;font-size:1.12rem;line-height:1.6;color:#39ff14;white-space:pre-wrap;width:min(100%,34rem);aspect-ratio:1/1;overflow:hidden;box-sizing:border-box"></pre>
   </section>
 <script>
 (function(){
@@ -90,14 +90,27 @@
     "$ archiv -t 50 | head -2",
     "שיאאאתארהוויאחמואאאיורםאכולםי"
   ];
-  var el=document.getElementById('term'),i=0;
-  function tick(){
-    el.textContent=lines.slice(0,i+1).join("\n")+"▌";
-    i++;
-    if(i<=lines.length){setTimeout(tick,650);}
-    else{setTimeout(function(){i=0;tick();},3500);}
+  var el=document.getElementById('term');
+  function play(){
+    var li=0;
+    function nextLine(){
+      if(li>=lines.length){setTimeout(play,4000);return;}
+      var line=lines[li],ci=0,prefix=lines.slice(0,li).join("\n")+(li?"\n":"");
+      if(line.charAt(0)==='$'){
+        (function type(){
+          el.textContent=prefix+line.slice(0,ci)+"▌";
+          ci++;
+          if(ci<=line.length)setTimeout(type,45+Math.random()*70);
+          else{li++;setTimeout(nextLine,350);}
+        })();
+      }else{
+        el.textContent=prefix+line+"▌";
+        li++;setTimeout(nextLine,line?520:260);
+      }
+    }
+    nextLine();
   }
-  tick();
+  play();
 })();
 </script>
 </main>
@@ -145,7 +158,7 @@
      x.fillText('sen θ',px+8,(cy+py)/2);
      x.fillText('1',(cx+px)/2, (cy+py)/2-8);
      if(t<1)anim=requestAnimationFrame(frame);
-     else setTimeout(function(){x.clearRect(0,0,c.width,c.height);},1600);
+     else x.clearRect(0,0,c.width,c.height);
    }
    anim=requestAnimationFrame(frame);
  });
