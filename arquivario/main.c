@@ -6,7 +6,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <sys/file.h>
-static void field(const char*b,const char*k,char*o,size_t n){o[0]=0;char p[64];snprintf(p,sizeof p,"%s=",k);const char*s=strstr(b,p);if(!s)return;s+=strlen(p);size_t i=0;while(s[i]&&s[i]!='&'&&s[i]!=' '&&s[i]!='\r'&&s[i]!='\n'&&i<n-1){o[i]=s[i]=='+'?' ':s[i];i++;}o[i]=0;}
+static void field(const char*b,const char*k,char*o,size_t n){o[0]=0;char p[64];snprintf(p,sizeof p,"%s=",k);const char*s=strstr(b,p);if(!s)return;s+=strlen(p);size_t i=0;while(s[i]&&s[i]!='&'&&s[i]!='\r'&&s[i]!='\n'&&i<n-1){o[i]=s[i]=='+'?' ':s[i];i++;}o[i]=0;}
 int main(void){int srv=socket(AF_INET,SOCK_STREAM,0),on=1;setsockopt(srv,SOL_SOCKET,SO_REUSEADDR,&on,sizeof on);
 struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_addr.s_addr=INADDR_ANY;a.sin_port=htons(8082);
 if(bind(srv,(struct sockaddr*)&a,sizeof a)||listen(srv,16))return 1;
