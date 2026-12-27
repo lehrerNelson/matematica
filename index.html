@@ -149,14 +149,14 @@
    var cx=e.clientX,cy=e.clientY,R=110,start=performance.now();
    if(anim)cancelAnimationFrame(anim);
    function frame(now){
-     var t=Math.min((now-start)/2600,1),a=t*Math.PI*2;
+     var t=Math.min((now-start)/6500,1),a=t*Math.PI*2;
      x.clearRect(0,0,c.width,c.height);
      x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;x.shadowColor='#ff7a00';x.shadowBlur=18;
      x.font='15px Georgia,serif';
      x.beginPath();x.moveTo(cx-R-24,cy);x.lineTo(cx+R+24,cy);x.moveTo(cx,cy+R+24);x.lineTo(cx,cy-R-24);x.stroke();
      x.beginPath();x.arc(cx,cy,R,0,-a,true);x.stroke();
      var px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);
-     for(var f=0;f<14;f++){var fa=a-f*0.045,fx=cx+R*Math.cos(fa),fy=cy-R*Math.sin(fa),fh=8+Math.random()*14;
+     for(var f=0;f<36;f++){var fa=a-f*0.055,fx=cx+R*Math.cos(fa),fy=cy-R*Math.sin(fa),fh=8+Math.random()*14;
        x.save();x.strokeStyle=f%2?'#ff7a00':'#ffd23e';x.lineWidth=2;x.beginPath();x.moveTo(fx,fy);
        x.quadraticCurveTo(fx+grav.x*fh*0.6+3,fy+grav.y*fh*0.6,fx+grav.x*fh,fy+grav.y*fh);x.stroke();x.restore();}
      x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
@@ -169,7 +169,7 @@
      x.fillText('1',(cx+px)/2, (cy+py)/2-8);x.fillText(Math.round(a*180/Math.PI)+'°',cx+10,cy-10);
      var ca=Math.cos(a),sa=Math.sin(a),j=function(){return (Math.random()-0.5)*6;};
      function trembling(x2,y2,label,lx,ly){
-       x.save();x.setLineDash([6,5]);x.beginPath();x.moveTo(cx,cy);
+       x.save();x.shadowColor='#9fd8ff';x.shadowBlur=12;x.strokeStyle='#ffffff';x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cy);
        for(var k=1;k<=8;k++)x.lineTo(cx+(x2-cx)*k/8+j(),cy+(y2-cy)*k/8+j());
        x.stroke();x.restore();
        var ang=Math.atan2(y2-cy,x2-cx);
