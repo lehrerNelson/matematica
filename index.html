@@ -166,7 +166,7 @@
  });
  var mouse={x:0,y:0,moved:false};
  addEventListener('mousemove',function(e){mouse.x=e.clientX;mouse.y=e.clientY;mouse.moved=true;});
- addEventListener('click',function(e){
+ addEventListener('click',function(e){if(!animOn)return;
    var cx=e.clientX,cy=e.clientY,R=110,start=performance.now();
    if(anim)cancelAnimationFrame(anim);
    function frame(now){
@@ -215,6 +215,15 @@
    anim=requestAnimationFrame(frame);
  });
 })();
+</script>
+
+<button id="anim-toggle" style="position:fixed;right:1rem;bottom:1rem;z-index:10;padding:.55rem 1rem;border-radius:999px;border:1px solid #f2c14e;background:rgba(15,32,39,.85);color:#f2c14e;cursor:pointer">Animação: ligada</button>
+<script>
+  var animOn=true;
+  document.getElementById('anim-toggle').addEventListener('click',function(e){
+    e.stopPropagation();animOn=!animOn;
+    this.textContent='Animação: '+(animOn?'ligada':'desligada');
+  });
 </script>
 </body>
 </html>
