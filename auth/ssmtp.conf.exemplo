@@ -1,0 +1,6 @@
+root=almeida.junior.nelson@escola.pr.gov.br
+mailhub=smtp.gmail.com:587
+AuthUser=almeida.junior.nelson@escola.pr.gov.br
+AuthPass=SUA_SENHA_DE_APP
+UseSTARTTLS=YES
+FromLineOverride=YES
