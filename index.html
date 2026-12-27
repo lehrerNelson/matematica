@@ -108,5 +108,37 @@
   </a>
 <a href="https://github.com/lehrerNelson" target="_blank" rel="noopener" aria-label="GitHub" style="display:inline-block;margin:.8rem 0 0 .8rem;vertical-align:top"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="#f2c14e" stroke-width="1"/><g transform="translate(20,20) scale(1.5)"><path fill="#f2c14e" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></g></svg></a>
 </footer>
+
+<canvas id="trig" style="position:fixed;inset:0;pointer-events:none;z-index:5"></canvas>
+<script>
+(function(){
+ var c=document.getElementById('trig'),x=c.getContext('2d'),anim=null;
+ function size(){c.width=innerWidth;c.height=innerHeight;} size(); addEventListener('resize',size);
+ addEventListener('click',function(e){
+   var cx=e.clientX,cy=e.clientY,R=110,start=performance.now();
+   if(anim)cancelAnimationFrame(anim);
+   function frame(now){
+     var t=Math.min((now-start)/2600,1),a=t*Math.PI*2;
+     x.clearRect(0,0,c.width,c.height);
+     x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;
+     x.font='15px Georgia,serif';
+     x.beginPath();x.moveTo(cx-R-24,cy);x.lineTo(cx+R+24,cy);x.moveTo(cx,cy+R+24);x.lineTo(cx,cy-R-24);x.stroke();
+     x.beginPath();x.arc(cx,cy,R,0,-a,true);x.stroke();
+     var px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);
+     x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
+     x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.lineTo(px,py);x.stroke();
+     x.beginPath();x.arc(px,py,4,0,7);x.fill();
+     var labels=[['0',0],['π/6',Math.PI/6],['π/4',Math.PI/4],['π/3',Math.PI/3],['π/2',Math.PI/2],['2π/3',2*Math.PI/3],['3π/4',3*Math.PI/4],['5π/6',5*Math.PI/6],['π',Math.PI],['7π/6',7*Math.PI/6],['5π/4',5*Math.PI/4],['4π/3',4*Math.PI/3],['3π/2',3*Math.PI/2],['5π/3',5*Math.PI/3],['7π/4',7*Math.PI/4],['11π/6',11*Math.PI/6],['2π',2*Math.PI]];
+     labels.forEach(function(L){if(a>=L[1]-0.01){var lx=cx+(R+18)*Math.cos(L[1]),ly=cy-(R+18)*Math.sin(L[1]);x.fillText(L[0],lx-10,ly+5);}});
+     x.fillText('cos θ',(cx+px)/2-18,cy+18);
+     x.fillText('sen θ',px+8,(cy+py)/2);
+     x.fillText('1',(cx+px)/2, (cy+py)/2-8);
+     if(t<1)anim=requestAnimationFrame(frame);
+     else setTimeout(function(){x.clearRect(0,0,c.width,c.height);},1600);
+   }
+   anim=requestAnimationFrame(frame);
+ });
+})();
+</script>
 </body>
 </html>
