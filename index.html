@@ -157,9 +157,15 @@
      x.fillText('cos θ',(cx+px)/2-18,cy+18);
      x.fillText('sen θ',px+8,(cy+py)/2);
      x.fillText('1',(cx+px)/2, (cy+py)/2-8);
-     var ca=Math.cos(a),sa=Math.sin(a);
-     if(Math.abs(ca)>0.08){var sx=cx+R/ca;x.beginPath();x.moveTo(cx,cy);x.lineTo(sx,cy);x.stroke();x.fillText('sec θ',(cx+sx)/2-16,cy-8);}
-     if(Math.abs(sa)>0.08){var sy=cy-R/sa;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx,sy);x.stroke();x.fillText('cossec θ',cx+8,(cy+sy)/2);}
+     var ca=Math.cos(a),sa=Math.sin(a),j=function(){return (Math.random()-0.5)*6;};
+     function trembling(x2,y2,label,lx,ly){
+       x.save();x.setLineDash([6,5]);x.beginPath();x.moveTo(cx,cy);
+       for(var k=1;k<=8;k++)x.lineTo(cx+(x2-cx)*k/8+j(),cy+(y2-cy)*k/8+j());
+       x.stroke();x.restore();x.fillText(label,lx,ly);
+     }
+     if(Math.abs(ca)>0.55){var sx=cx+R/ca;trembling(sx,cy,'sec θ',(cx+sx)/2-16,cy-8);}
+     if(Math.abs(sa)>0.55){var sy=cy-R/sa;trembling(cx,sy,'cossec θ',cx+8,(cy+sy)/2);}
+     if(Math.abs(sa)>0.55){var tx=px+(py-cy)*(ca/sa);trembling(px,py,'cotg θ',px+8,py-8);}
      if(t<1)anim=requestAnimationFrame(frame);
      else x.clearRect(0,0,c.width,c.height);
    }
