@@ -276,7 +276,7 @@
 
 <button id="game-btn" style="position:fixed;left:1rem;bottom:1rem;z-index:11;padding:.55rem 1rem;border-radius:999px;border:1px solid #39ff14;background:rgba(5,10,31,.9);color:#39ff14;cursor:pointer;font-family:ui-monospace,monospace">8bit games</button>
 <div id="game-win" style="display:none;position:fixed;inset:8% 10%;z-index:20;background:#050a1f;border:1px solid #39ff14;border-radius:12px;padding:1rem">
-<canvas id="game" width="640" height="440" style="width:100%;height:calc(100% - 2rem);background:#000"></canvas>
+<button id="game-close" style="float:right;background:transparent;color:#39ff14;border:1px solid #39ff14;border-radius:6px;cursor:pointer">Esc ✕</button><canvas id="game" width="640" height="440" style="width:100%;height:calc(100% - 2rem);background:#000"></canvas>
 <div style="color:#39ff14;font-family:ui-monospace,monospace;font-size:.85rem">← → mover · espaço/clique disparar · Esc fechar</div></div>
 <script>
 (function(){var win=document.getElementById('game-win'),cv=document.getElementById('game'),g=cv.getContext('2d'),run=false,px=320,bullets=[],aliens=[],keys={},score=0;
@@ -285,7 +285,7 @@ function shoot(){bullets.push({x:px,y:400});}
 document.getElementById('game-btn').addEventListener('click',function(e){e.stopPropagation();win.style.display=win.style.display==='none'?'block':'none';win.tabIndex=-1;win.focus();run=win.style.display!=='none';if(run){reset();loop();}});
 cv.addEventListener('click',function(e){e.stopPropagation();shoot();});
 cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*640;});
-addEventListener('keydown',function(e){keys[e.key]=true;if(run&&e.key===' '){e.preventDefault();shoot();}if(e.key==='Escape'||e.keyCode===27){win.style.display='none';run=false;}});
+document.getElementById('game-close').addEventListener('click',function(){win.style.display='none';run=false;});document.addEventListener('keydown',function(e){keys[e.key]=true;if(run&&e.key===' '){e.preventDefault();shoot();}if(e.key==='Escape'||e.keyCode===27){win.style.display='none';run=false;}});
 addEventListener('keyup',function(e){keys[e.key]=false;});
 var dir=1,tick=0;
 function loop(){if(!run)return;tick++;
