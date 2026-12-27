@@ -164,7 +164,7 @@
        x.clearRect(0,0,c.width,c.height);
        x.globalAlpha=(t<0.9?1:Math.max(0,(1-t)/0.1))*scrollFade;
        x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=1.5;
-       var rot=a*1.5;
+       window._heavy=window._heavy||0;var target=mouse.moved?Math.atan2(mouse.x-cx,mouse.y-cy):a*1.5;window._heavy+=(target-window._heavy)*0.04;var rot=window._heavy;
        function proj(lat,lon){var X=Math.cos(lat)*Math.sin(lon+rot),Y=Math.sin(lat),Z=Math.cos(lat)*Math.cos(lon+rot);var tilt=0.42,Y2=Y*Math.cos(tilt)-Z*Math.sin(tilt);return [cx+R*X,cy-R*Y2,Z];}
        for(var la=-60;la<=60;la+=30){x.beginPath();for(var lo=0;lo<=360;lo+=6){var q=proj(la*Math.PI/180,lo*Math.PI/180);if(lo===0)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1]);}x.stroke();}
        for(var lo2=0;lo2<360;lo2+=30){x.beginPath();for(var la2=-90;la2<=90;la2+=6){var q2=proj(la2*Math.PI/180,lo2*Math.PI/180);if(la2===-90)x.moveTo(q2[0],q2[1]);else x.lineTo(q2[0],q2[1]);}x.stroke();}
