@@ -301,5 +301,23 @@ function loop(){if(!run)return;tick++;
  requestAnimationFrame(loop);}
 })();
 </script>
+
+<div id="cadastro" style="display:none;position:fixed;inset:15% 25%;z-index:30;background:#0f2027;border:1px solid #f2c14e;border-radius:14px;padding:1.5rem;color:#fff">
+<h2>Cadastro</h2>
+<form id="cadastro-form" style="display:grid;gap:.7rem">
+<input name="nome" placeholder="Nome" required><input name="sobrenome" placeholder="Sobrenome" required>
+<input name="idade" type="number" placeholder="Idade" required><input name="email" type="email" placeholder="E-mail" required>
+<input name="senha" type="password" placeholder="Senha" required><input name="confirma" type="password" placeholder="Confirme a senha" required>
+<button type="submit" style="background:#f2c14e;border:0;padding:.6rem;border-radius:8px;cursor:pointer">Cadastrar</button>
+<button type="button" id="cadastro-fechar" style="background:transparent;color:#f2c14e;border:1px solid #f2c14e;padding:.5rem;border-radius:8px;cursor:pointer">Voltar</button>
+</form><p id="cadastro-msg"></p></div>
+<script>
+document.getElementById('signin').addEventListener('click',function(e){e.preventDefault();document.getElementById('cadastro').style.display='block';});
+document.getElementById('cadastro-fechar').addEventListener('click',function(){document.getElementById('cadastro').style.display='none';});
+document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;
+ if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}
+ fetch('http://localhost:8081/cadastro',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,senha:f.senha.value})}).catch(function(){});
+ document.getElementById('cadastro-msg').textContent='Confira seu e-mail para confirmar o cadastro.';});
+</script>
 </body>
 </html>
