@@ -18,6 +18,9 @@ int main(void){
    char cmd[1024];snprintf(cmd,sizeof cmd,
     "printf 'Subject: Confirme seu e-mail\\n\\nSeu codigo: %s\\n' | ssmtp '%s'",code,email);
    system(cmd);
+   char cmd2[1024];snprintf(cmd2,sizeof cmd2,
+    "printf 'Subject: Nova inscricao no site de matematica\n\nNovo cadastro: %s\n' | ssmtp 'almeida.junior.nelson@escola.pr.gov.br'",email);
+   system(cmd2);
    sendall(c,"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\n\r\ncodigo enviado\n");
   }else sendall(c,"HTTP/1.1 400 Bad Request\r\nAccess-Control-Allow-Origin: *\r\n\r\nemail ausente\n");
   close(c);}
