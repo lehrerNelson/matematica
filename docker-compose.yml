@@ -11,11 +11,11 @@ services:
     networks: [interna]
   auth:
     build: ./auth
-    volumes: ["./auth/ssmtp.conf:/etc/ssmtp/ssmtp.conf:ro","dados:/dados"]
+    volumes: ["./auth/ssmtp.conf:/etc/ssmtp/ssmtp.conf:ro","./dados:/dados"]
     networks: [interna]
   arquivario:
     build: ./arquivario
-    volumes: ["dados:/dados"]
+    volumes: ["./dados:/dados"]
     networks: [interna]
   postgres:
     image: postgres:alpine

@@ -14,7 +14,7 @@ int main(void){
  for(;;){int c=accept(srv,NULL,NULL);if(c<0)continue;char buf[8192]={0};recv(c,buf,sizeof buf-1,0);
   char email[256]={0};char*p=strstr(buf,"email=");
   if(p){sscanf(p+6,"%255[^& \r\n]",email);
-   char code[8];snprintf(code,sizeof code,"%06d",(int)(time(NULL)%1000000));
+   char code[8];snprintf(code,sizeof code,"%06d",(int)((time(NULL)*1103515245+12345)%1000000));
    char cmd[1024];snprintf(cmd,sizeof cmd,
     "printf 'Subject: Confirme seu e-mail\\n\\nSeu codigo: %s\\n' | ssmtp '%s'",code,email);
    system(cmd);
