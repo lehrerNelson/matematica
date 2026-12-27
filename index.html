@@ -246,12 +246,14 @@
   <input name="id" placeholder="e-mail ou telefone" style="width:9rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
   <input name="senha" type="password" placeholder="senha" style="width:6rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
   <button type="submit" style="padding:.35rem .7rem;border-radius:6px;border:0;background:#f2c14e;color:#0f2027;cursor:pointer;font-size:.85rem">Login</button>
+  <button type="button" id="signin" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Sign in</button>
 </form>
+<script>document.getElementById('signin').addEventListener('click',function(){window._mode='cadastro';document.getElementById('login').requestSubmit();});</script>
 <script>
   document.getElementById('login').addEventListener('submit',function(e){
     e.preventDefault();
     localStorage.setItem('matematica-login',JSON.stringify({id:this.id.value}));
-    fetch('http://localhost:8081/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).catch(function(){});
+    fetch('http://localhost:8081/'+(window._mode||'login'),{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).catch(function(){});
   });
 </script>
 
