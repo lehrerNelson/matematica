@@ -156,7 +156,7 @@
      var t=Math.min((now-start)/4200,1),a=t*Math.PI*2;
      x.clearRect(0,0,c.width,c.height);x.globalAlpha=(t<0.85?1:Math.max(0,(1-t)/0.15))*scrollFade;
      if(mouse.moved){var d=Math.hypot(mouse.x-cx,mouse.y-cy);x.globalAlpha*=d>=R?1:Math.max(0.15,d/R);}
-     x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;x.shadowColor='#ff7a00';x.shadowBlur=18;
+     x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;
      x.font='15px Georgia,serif';
      x.beginPath();x.moveTo(cx-R-24,cy);x.lineTo(cx+R+24,cy);x.moveTo(cx,cy+R+24);x.lineTo(cx,cy-R-24);x.stroke();
      x.beginPath();x.arc(cx,cy,R,0,-a,true);x.stroke();
@@ -177,7 +177,7 @@
      x.fillText('1',(cx+px)/2, (cy+py)/2-8);x.fillText(Math.round(a*180/Math.PI)+'°',cx+10,cy-10);
      var ca=Math.cos(a),sa=Math.sin(a),j=function(){return (Math.random()-0.5)*6;};
      function trembling(x2,y2,label,lx,ly){
-       x.save();x.shadowColor='#9fd8ff';x.shadowBlur=12;x.strokeStyle='#ffffff';x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cy);
+       x.save();x.strokeStyle='#ffffff';x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cy);
        for(var k=1;k<=8;k++)x.lineTo(cx+(x2-cx)*k/8+(Math.random()-0.5)*(2+14*k/8),cy+(y2-cy)*k/8+(Math.random()-0.5)*(2+14*k/8));
        x.stroke();x.restore();
        var ang=Math.atan2(y2-cy,x2-cx);
