@@ -280,12 +280,12 @@
 <div style="color:#39ff14;font-family:ui-monospace,monospace;font-size:.85rem">← → mover · espaço/clique disparar · Esc fechar</div></div>
 <script>
 (function(){var win=document.getElementById('game-win'),cv=document.getElementById('game'),g=cv.getContext('2d'),run=false,px=320,bullets=[],aliens=[],keys={},score=0;
-function reset(){aliens=[];for(var r=0;r<4;r++)for(var c=0;c<8;c++)aliens.push({x:70+c*64,y:50+r*44});bullets=[];score=0;}
+function reset(){aliens=[];for(var r=0;r<4;r++)for(var c=0;c<8;c++)aliens.push({x:90+c*58,y:60+r*38});bullets=[];score=0;}
 function shoot(){bullets.push({x:px,y:400});}
-document.getElementById('game-btn').addEventListener('click',function(e){e.stopPropagation();win.style.display=win.style.display==='none'?'block':'none';run=win.style.display!=='none';if(run){reset();loop();}});
+document.getElementById('game-btn').addEventListener('click',function(e){e.stopPropagation();win.style.display=win.style.display==='none'?'block':'none';win.tabIndex=-1;win.focus();run=win.style.display!=='none';if(run){reset();loop();}});
 cv.addEventListener('click',function(e){e.stopPropagation();shoot();});
 cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*640;});
-addEventListener('keydown',function(e){keys[e.key]=true;if(run&&e.key===' '){e.preventDefault();shoot();}if(e.key==='Escape'){win.style.display='none';run=false;}});
+addEventListener('keydown',function(e){keys[e.key]=true;if(run&&e.key===' '){e.preventDefault();shoot();}if(e.key==='Escape'||e.keyCode===27){win.style.display='none';run=false;}});
 addEventListener('keyup',function(e){keys[e.key]=false;});
 var dir=1,tick=0;
 function loop(){if(!run)return;tick++;
@@ -294,7 +294,7 @@ function loop(){if(!run)return;tick++;
  bullets=bullets.filter(function(b){b.y-=7;return b.y>0;});
  bullets.forEach(function(b){aliens=aliens.filter(function(a){var hit=Math.abs(a.x-b.x)<22&&Math.abs(a.y-b.y)<16;if(hit)score+=10;return !hit;});});
  g.fillStyle='#000';g.fillRect(0,0,640,440);g.fillStyle='#39ff14';g.font='16px monospace';g.fillText('SCORE '+score,16,24);
- aliens.forEach(function(a){g.fillRect(a.x-16,a.y-8,32,16);g.fillRect(a.x-22,a.y+8,10,8);g.fillRect(a.x+12,a.y+8,10,8);});
+ aliens.forEach(function(a){g.fillRect(a.x-10,a.y-5,20,10);g.fillRect(a.x-14,a.y+5,6,5);g.fillRect(a.x+8,a.y+5,6,5);});
  g.beginPath();g.moveTo(px,392);g.lineTo(px-22,420);g.lineTo(px+22,420);g.closePath();g.fill();
  bullets.forEach(function(b){g.fillRect(b.x-2,b.y-10,4,14);});
  if(!aliens.length)reset();
