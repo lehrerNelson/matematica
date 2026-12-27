@@ -162,6 +162,9 @@
      x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
      x.save();x.lineWidth=5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.stroke();x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.restore();
      x.beginPath();x.arc(px,py,4,0,7);x.fill();
+     for(var sp=0;sp<10;sp++){var sa2=Math.random()*Math.PI*2,sl=6+Math.random()*14;
+       x.save();x.strokeStyle='#ffd23e';x.lineWidth=1;x.beginPath();x.moveTo(px,py);
+       x.lineTo(px+Math.cos(sa2)*sl,py+Math.sin(sa2)*sl);x.stroke();x.restore();}
      var labels=[['0',0],['π/6',Math.PI/6],['π/4',Math.PI/4],['π/3',Math.PI/3],['π/2',Math.PI/2],['2π/3',2*Math.PI/3],['3π/4',3*Math.PI/4],['5π/6',5*Math.PI/6],['π',Math.PI],['7π/6',7*Math.PI/6],['5π/4',5*Math.PI/4],['4π/3',4*Math.PI/3],['3π/2',3*Math.PI/2],['5π/3',5*Math.PI/3],['7π/4',7*Math.PI/4],['11π/6',11*Math.PI/6],['2π',2*Math.PI]];
      labels.forEach(function(L){if(a>=L[1]-0.01){var lx=cx+(R+34)*Math.cos(L[1]),ly=cy-(R+34)*Math.sin(L[1]);x.fillText(L[0],lx-10,ly+5);}});
      x.fillText('cateto adjacente = cos θ',(cx+px)/2-70,cy+22);
@@ -170,15 +173,15 @@
      var ca=Math.cos(a),sa=Math.sin(a),j=function(){return (Math.random()-0.5)*6;};
      function trembling(x2,y2,label,lx,ly){
        x.save();x.shadowColor='#9fd8ff';x.shadowBlur=12;x.strokeStyle='#ffffff';x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cy);
-       for(var k=1;k<=8;k++)x.lineTo(cx+(x2-cx)*k/8+j(),cy+(y2-cy)*k/8+j());
+       for(var k=1;k<=8;k++)x.lineTo(cx+(x2-cx)*k/8+(Math.random()-0.5)*(2+14*k/8),cy+(y2-cy)*k/8+(Math.random()-0.5)*(2+14*k/8));
        x.stroke();x.restore();
        var ang=Math.atan2(y2-cy,x2-cx);
        x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-12*Math.cos(ang-0.45),y2-12*Math.sin(ang-0.45));x.moveTo(x2,y2);x.lineTo(x2-12*Math.cos(ang+0.45),y2-12*Math.sin(ang+0.45));x.stroke();
        x.fillText(label,lx,ly);
      }
-     if(Math.abs(ca)>0.55){var sx=cx+R/ca;trembling(sx,cy,'sec θ',(cx+sx)/2-16,cy-8);}
-     if(Math.abs(sa)>0.55){var sy=cy-R/sa;trembling(cx,sy,'cossec θ',cx+8,(cy+sy)/2);}
-     if(Math.abs(sa)>0.55){var tx=px+(py-cy)*(ca/sa);trembling(px,py,'cotg θ',px+8,py-8);}
+     if(Math.abs(ca)>0.7){var sx=cx+R/ca;trembling(sx,cy,'sec θ',(cx+sx)/2-16,cy-8);}
+     if(Math.abs(sa)>0.7){var sy=cy-R/sa;trembling(cx,sy,'cossec θ',cx+8,(cy+sy)/2);}
+     if(Math.abs(sa)>0.7){var tx=px+(py-cy)*(ca/sa);trembling(px,py,'cotg θ',px+8,py-8);}
      if(t<1)anim=requestAnimationFrame(frame);
      else x.clearRect(0,0,c.width,c.height);
    }
