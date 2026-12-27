@@ -225,5 +225,19 @@
     this.textContent='Animação: '+['desligada','círculo','integral esfera'][animMode];
   });
 </script>
+
+<div id="candle" title="Vela" style="position:fixed;top:.6rem;right:1rem;z-index:11;cursor:pointer;text-align:center;line-height:1">
+  <div id="flame" style="font-size:1.4rem;opacity:.25;transition:opacity .4s">🕯️</div>
+</div>
+<script>
+  document.getElementById('candle').addEventListener('click',function(e){
+    e.stopPropagation();
+    var f=document.getElementById('flame');
+    var on=f.style.opacity==='1';
+    f.style.opacity=on?'.25':'1';
+    document.body.style.filter=on?'':'brightness(1.12) contrast(1.05)';
+    document.body.style.textShadow=on?'':'2px 2px 6px rgba(0,0,0,.55)';
+  });
+</script>
 </body>
 </html>
