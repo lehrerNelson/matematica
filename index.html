@@ -36,24 +36,6 @@
   <p class="lead">Bem-vindo! Este espaço está nascendo para reunir materiais de estudo, exercícios resolvidos e desafios para quem quer enxergar a beleza por trás dos números. Em breve, novos conteúdos por aqui.</p>
 
 
-  <section style="text-align:left;width:100%;margin-top:1rem">
-    <h2 style="font-weight:normal;color:#f2c14e">Login</h2>
-    <form id="login" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
-      <input name="nome" placeholder="Nome" style="flex:1;min-width:140px;padding:.6rem;border-radius:8px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit">
-      <input name="telefone" placeholder="Telefone" style="flex:1;min-width:140px;padding:.6rem;border-radius:8px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit">
-      <input name="email" type="email" placeholder="E-mail" style="flex:1;min-width:160px;padding:.6rem;border-radius:8px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit">
-      <button type="submit" style="padding:.6rem 1.1rem;border-radius:8px;border:0;background:#f2c14e;color:#0f2027;cursor:pointer">Sign in</button>
-    </form>
-    <p id="login-msg" style="opacity:.85;margin-top:.5rem"></p>
-  </section>
-<script>
-  document.getElementById('login').addEventListener('submit',function(e){
-    e.preventDefault();
-    var d={nome:this.nome.value,telefone:this.telefone.value,email:this.email.value};
-    localStorage.setItem('matematica-login',JSON.stringify(d));
-    document.getElementById('login-msg').textContent='Guardado neste aparelho'+(d.nome?', '+d.nome:'')+'.';
-  });
-</script>
   <section style="text-align:left;margin-top:2.2rem;width:100%">
     <h2 style="font-weight:normal;color:#f2c14e">GeoGebra</h2>
     <div id="ggb" style="margin-top:.8rem;border:1px solid rgba(242,193,78,.45);border-radius:12px;overflow:hidden;background:#fff"></div>
@@ -237,6 +219,19 @@
     f.style.opacity=on?'.25':'1';
     document.body.style.filter=on?'':'brightness(1.12) contrast(1.05)';
     document.body.style.textShadow=on?'':'2px 2px 6px rgba(0,0,0,.55)';
+  });
+</script>
+
+<form id="login" style="position:fixed;top:.6rem;right:3.2rem;z-index:11;display:flex;gap:.35rem">
+  <input name="id" placeholder="e-mail ou telefone" style="width:9rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
+  <input name="senha" type="password" placeholder="senha" style="width:6rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
+  <button type="submit" style="padding:.35rem .7rem;border-radius:6px;border:0;background:#f2c14e;color:#0f2027;cursor:pointer;font-size:.85rem">Login</button>
+</form>
+<script>
+  document.getElementById('login').addEventListener('submit',function(e){
+    e.preventDefault();
+    localStorage.setItem('matematica-login',JSON.stringify({id:this.id.value}));
+    fetch('http://localhost:8081/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).catch(function(){});
   });
 </script>
 </body>
