@@ -160,7 +160,7 @@
        x.save();x.strokeStyle=f%2?'#ff7a00':'#ffd23e';x.lineWidth=2;x.beginPath();x.moveTo(fx,fy);
        x.quadraticCurveTo(fx+grav.x*fh*0.6+3,fy+grav.y*fh*0.6,fx+grav.x*fh,fy+grav.y*fh);x.stroke();x.restore();}
      x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
-     x.save();x.lineWidth=5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.stroke();x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.restore();
+     x.save();x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.stroke();x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.restore();
      x.beginPath();x.arc(px,py,4,0,7);x.fill();
      for(var sp=0;sp<10;sp++){var sa2=Math.random()*Math.PI*2,sl=6+Math.random()*14;
        x.save();x.strokeStyle='#ffd23e';x.lineWidth=1;x.beginPath();x.moveTo(px,py);
