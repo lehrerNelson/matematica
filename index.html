@@ -71,7 +71,7 @@
   </section>
 
   <section style="text-align:left;margin-top:2.6rem;width:100%">
-    </main>
+    <p id="aviso-cadastro" style="display:none;background:#f2c14e;color:#0f2027;padding:1rem;border-radius:8px;font-weight:bold"></p></main>
 <footer>
   Nelson Leme de Almeida Junior · Página em construção — volte logo!<br>
   <a href="https://www.pucpr.br" target="_blank" rel="noopener" title="PUCPR" aria-label="PUCPR" style="display:inline-block;margin-top:.8rem">
@@ -199,7 +199,7 @@
   <input name="id" placeholder="e-mail ou telefone" style="width:9rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
   <input name="senha" type="password" placeholder="senha" style="width:6rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
   <button type="submit" style="padding:.35rem .7rem;border-radius:6px;border:0;background:#f2c14e;color:#0f2027;cursor:pointer;font-size:.85rem">Login</button>
-  <button type="button" id="signin" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Sign in</button>
+  <button type="button" id="signin" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Sign in</button><button type="button" id="redefinir" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Redefinir senha</button><button type="button" id="redefinir" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Redefinir senha</button>
 </form>
 <script>
   document.getElementById('login').addEventListener('submit',function(e){
@@ -240,9 +240,9 @@ fetch('/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:t
 <button type="button" id="cadastro-fechar" style="background:transparent;color:#f2c14e;border:1px solid #f2c14e;padding:.5rem;border-radius:8px;cursor:pointer">Voltar</button>
 </form><p id="cadastro-msg"></p></div>
 <script>
-document.getElementById('signin').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var lf=document.getElementById('login');var cf=document.getElementById('cadastro-form');var id=(lf.id.value||'').trim();if(id.indexOf('@')>=0)cf.email.value=id.toLowerCase();else if(id)cf.telefone.value=id;if(lf.senha.value){cf.senha.value=lf.senha.value;cf.confirma.value=lf.senha.value;}document.getElementById('cadastro').style.display='block';});
+document.getElementById('redefinir').addEventListener('click',function(e){e.preventDefault();var lf=document.getElementById('login');var id=(lf.id.value||'').trim();var email=id.indexOf('@')>=0?id.toLowerCase():prompt('Digite seu e-mail para redefinir a senha:');if(email)fetch('/redefinir?email='+encodeURIComponent(email)).then(function(r){return r.text()}).then(function(t){alert(t)}).catch(function(){alert('Erro ao solicitar redefinicao')});});document.getElementById('signin').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var lf=document.getElementById('login');var cf=document.getElementById('cadastro-form');var id=(lf.id.value||'').trim();if(id.indexOf('@')>=0)cf.email.value=id.toLowerCase();else if(id)cf.telefone.value=id;if(lf.senha.value){cf.senha.value=lf.senha.value;cf.confirma.value=lf.senha.value;}document.getElementById('cadastro').style.display='block';});
 document.getElementById('cadastro-fechar').addEventListener('click',function(){document.getElementById('cadastro').style.display='none';});
-document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,telefone:f.telefone.value,senha:f.senha.value})}).then(function(r){return r.text().then(function(t){if(r.ok){fetch('/cadastro',{method:'POST',body:new URLSearchParams({email:f.email.value})}).catch(function(){});document.getElementById('cadastro-msg').textContent='Cadastro recebido! Confira sua caixa de entrada e tambem o lixo eletronico/junk/spam para confirmar o e-mail.';}else{document.getElementById('cadastro-msg').textContent='Erro: '+t.trim();}})}).catch(function(){document.getElementById('cadastro-msg').textContent='Erro ao cadastrar.'});});
+document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,telefone:f.telefone.value,senha:f.senha.value})}).then(function(r){return r.text().then(function(t){if(r.ok){fetch('/cadastro',{method:'POST',body:new URLSearchParams({email:f.email.value})}).catch(function(){});var a=document.getElementById('aviso-cadastro');a.textContent='Cadastro recebido! Confira sua caixa de entrada e tambem o lixo eletronico/junk/spam para confirmar o e-mail.';a.style.display='block';document.getElementById('cadastro').style.display='none';window.scrollTo(0,0);}else{document.getElementById('cadastro-msg').textContent='Erro: '+t.trim();}})}).catch(function(){document.getElementById('cadastro-msg').textContent='Erro ao cadastrar.'});});
 </script>
 </body>
 </html>
