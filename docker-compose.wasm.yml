@@ -1,0 +1,16 @@
+# Compose PARALELO e isolado: nao edita docker-compose.yml nem
+# reutiliza portas/nomes/rede dos servicos existentes
+# (8080 apache, 8081 auth, 8082 arquivario, 8090 web).
+# Uso: docker compose -f docker-compose.wasm.yml up --build
+#      http://localhost:8091
+name: matematica-wasm
+
+services:
+  wasm:
+    build:
+      context: ./wasm
+    image: matematica-wasm:local
+    container_name: matematica-wasm
+    ports:
+      - "8091:80"
+    restart: unless-stopped
