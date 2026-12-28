@@ -1,1 +1,248 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matemática, a melhor matéria! — Nelson (WebAssembly)</title><style>body{margin:0;font-family:Georgia,serif;color:#f5eeda;background:linear-gradient(160deg,#0b2a3a,#0f2027);min-height:100vh;text-align:center}h1{color:#f2c14e;margin-top:3rem}.login{position:absolute;top:1rem;right:1rem;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end;max-width:92vw}input,button{padding:.45rem;border-radius:.5rem;border:1px solid #f2c14e;background:#123;color:#fff}button{color:#f2c14e;cursor:pointer}canvas{display:block;margin:1rem auto;max-width:94vw}.cards{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}.card{border:1px solid #f2c14e55;border-radius:1rem;padding:1rem 2rem;background:#ffffff10}footer{margin:2rem;color:#f2c14e}@media(max-width:640px){.login{position:static;flex-direction:column;margin:1rem}.login input,.login button{width:100%;box-sizing:border-box}}</style></head><body><form class="login" id="loginForm"><input id="lid" placeholder="e-mail ou telefone"><input id="lsenha" type="password" placeholder="senha"><button>Login</button><button type="button" id="signin">Sign in</button><button type="button" id="reset">Redefinir senha</button><label><input id="lembrar" type="checkbox"> permanecer logado</label></form><h1>Matemática, a melhor matéria!</h1><p>Licenciando em Matemática, 7º período.</p><p>Versão paralela em C/WebAssembly — conectada a auth, arquivario e Postgres via Apache.</p><button id="modo">Animação: círculo</button><canvas id="cv" width="520" height="520"></canvas><div class="cards"><div class="card"><h2>Materiais</h2></div><div class="card"><h2>Exercícios</h2></div><div class="card"><h2>Desafios</h2></div></div><footer>Nelson Leme de Almeida Junior</footer><div id="painel"></div><script>let W=null,modo=0,origem=0;const cv=document.getElementById("cv"),x=cv.getContext("2d");document.getElementById("modo").onclick=function(){modo=(modo+1)%3;this.textContent="Animação: "+["círculo","esfera gaussiana","desligada"][modo];origem=scrollY;};addEventListener("touchstart",function(){origem=scrollY;},{passive:true});fetch(location.pathname.replace(/\/$/,"")+"/main.wasm").then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b)).then(o=>{W=o.instance.exports;requestAnimationFrame(desenha);});function linha(a,b,c,d){x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();}function desenha(ms){requestAnimationFrame(desenha);if(!W||modo==2)return;let t=ms/1000,a=W.angulo(t),cx=260,cy=260,r=180;x.clearRect(0,0,520,520);x.globalAlpha=W.alpha_scroll(scrollY,origem);x.strokeStyle="#f2c14e";x.fillStyle="#f2c14e";x.lineWidth=2;if(modo==0){x.beginPath();x.arc(cx,cy,r,0,6.283);x.stroke();let px=W.ponto_x(cx,r,a),py=W.ponto_y(cy,r,a);linha(cx,cy,px,py);linha(px,py,px,cy);linha(px,cy,cx,cy);x.fillText(Math.round(a*57.2958)+"°",cx+8,cy-8);}else{for(let i=0;i<12;i++){let b=-1.4+i*0.255;x.beginPath();for(let j=0;j<=40;j++){let aa=j/40*6.283,px=W.esfera_x(cx,r,aa,b),py=W.esfera_y(cy,r,aa,b);j?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();}let px=W.esfera_x(cx,r,a,0.5),py=W.esfera_y(cy,r,a,0.5);linha(cx,cy,px,py);x.fillText("fluxo · raio 1",px+6,py);}x.globalAlpha=1;}</script><script>const F=document.getElementById("loginForm");async function eu(){let r=await fetch("/eu",{cache:"no-store"});if(!r.ok)return;let p=(await r.text()).trim().split("|");F.innerHTML="";let s=document.createElement("span");s.textContent=(p[2]&&p[2]!="-"?p[2]+" · ":"")+p[1];F.appendChild(s);let b=document.createElement("button");b.type="button";b.textContent="Editar perfil";b.onclick=perfil;F.appendChild(b);let l=document.createElement("button");l.type="button";l.textContent="Logout";l.onclick=async function(){await fetch("/logout",{cache:"no-store"});location.reload();};F.appendChild(l);}F.onsubmit=async function(e){e.preventDefault();let r=await fetch("/login",{method:"POST",cache:"no-store",body:new URLSearchParams({id:document.getElementById("lid").value,senha:document.getElementById("lsenha").value,lembrar:document.getElementById("lembrar").checked?1:0})});if(r.ok)eu();else alert((await r.text()).trim());};async function perfil(){let r=await fetch("/perfil",{cache:"no-store"});if(!r.ok){alert((await r.text()).trim());return;}let p=(await r.text()).trim().split("|");if(p[6]=="1")admin();let nome=prompt("Nome",p[0]);if(nome===null)return;let sob=prompt("Sobrenome",p[1]),idade=prompt("Idade",p[2]),email=prompt("E-mail (troca exige confirmação)",p[3]),tel=prompt("Telefone",p[4]),casa=prompt("Casa",p[5]);let rr=await fetch("/perfil",{method:"POST",cache:"no-store",body:new URLSearchParams({nome:nome,sobrenome:sob,idade:idade,email:email,telefone:tel,casa:casa})});alert((await rr.text()).trim());eu();}async function admin(){let r=await fetch("/admin/usuarios",{cache:"no-store"});let d=document.getElementById("painel");d.innerHTML="<h2>Painel admin — banco de dados</h2>";if(!r.ok){d.textContent=(await r.text()).trim();return;}(await r.text()).trim().split("\n").forEach(function(l){let p=l.split("|");let div=document.createElement("div");div.textContent=l;[["Desbloquear","desbloquear"],["Confirmar e-mail","confirmar"],["Enviar reset","reset"],["Reativar","reativar"]].forEach(function(x){let b=document.createElement("button");b.textContent=x[0];b.onclick=async function(){if(!confirm(x[0]+" para "+p[0]+"?"))return;let rr=await fetch("/admin/acao",{method:"POST",body:new URLSearchParams({chave:p[0],acao:x[1]})});alert((await rr.text()).trim());admin();};div.appendChild(b);});d.appendChild(div);});}document.getElementById("signin").onclick=async function(){let nome=prompt("Nome");if(!nome)return;let sob=prompt("Sobrenome"),idade=prompt("Idade"),email=prompt("E-mail @escola.pr.gov.br",document.getElementById("lid").value),tel=prompt("Telefone com DDD"),senha=prompt("Senha",document.getElementById("lsenha").value),casa=prompt("Casa: Grifinoria, Sonserina, Corvinal ou Lufa-Lufa","Grifinoria");let r=await fetch("/arquivario",{method:"POST",body:new URLSearchParams({nome:nome,sobrenome:sob,idade:idade,email:email,telefone:tel,senha:senha,casa:casa})});let t=(await r.text()).trim();if(!r.ok){alert(t);return;}await fetch("/cadastro?email="+encodeURIComponent(email),{cache:"no-store"});alert("Cadastro enviado. Examine a caixa de entrada e o lixo eletrônico/junk/spam.");};document.getElementById("reset").onclick=async function(){let email=prompt("E-mail para redefinir",document.getElementById("lid").value);if(!email)return;await fetch("/redefinir?email="+encodeURIComponent(email),{cache:"no-store"});alert("Examine a caixa de entrada e o lixo eletrônico/junk/spam.");};eu();</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemática, a melhor matéria! — Nelson</title>
+<meta name="description" content="Site de matemática de Nelson, licenciando em Matemática, 7º período: materiais, exercícios e desafios.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-size:clamp(16px,4vw,19px);max-width:100%;box-sizing:border-box;font-family:Georgia,'Times New Roman',serif;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);color:#f5f1e6;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem;overflow-x:hidden}
+  .symbols{position:fixed;inset:0;pointer-events:none;opacity:.10;font-size:2.2rem;line-height:2.4;letter-spacing:1.2rem;word-break:break-all;padding:1rem}
+  main{position:relative;max-width:760px}
+  .pi{font-size:5rem;line-height:1;color:#f2c14e;text-shadow:0 4px 24px rgba(242,193,78,.45)}
+  h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:.6rem 0 .4rem;font-weight:normal}
+  h1 em{color:#f2c14e}
+  .sub{font-size:clamp(1.05rem,2.6vw,1.3rem);font-style:italic;opacity:.92}
+  .rule{width:120px;height:2px;background:#f2c14e;margin:1.8rem auto;border-radius:2px}
+  p.lead{font-size:1.08rem;line-height:1.7;opacity:.95}
+  .cards{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin:2.2rem 0}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(242,193,78,.35);border-radius:14px;padding:1.2rem 1.4rem;min-width:180px;flex:1;backdrop-filter:blur(4px)}
+  .card .icon{font-size:1.9rem;color:#f2c14e}
+  .card h2{font-size:1.15rem;font-weight:normal;margin:.45rem 0 .3rem}
+  .card p{font-size:.95rem;line-height:1.55;opacity:.9}
+  .formula{font-size:1.25rem;font-style:italic;color:#ffe9b0;margin:.5rem 0 0}
+  footer{position:relative;margin-top:2.4rem;font-size:.92rem;opacity:.75}
+</style>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="shortcut icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2027'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Georgia,serif' font-size='44' fill='%23f2c14e'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+<style>@media(max-width:640px){html,body{overflow-x:hidden}#login{left:.6rem!important;right:.6rem!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box}#login input:not([type=checkbox]),#login button{width:100%!important;max-width:none!important;box-sizing:border-box}#login label{display:flex;align-items:center;gap:.4rem;box-sizing:border-box}#topo-usuario{left:.6rem;right:.6rem;flex-wrap:wrap;box-sizing:border-box}}</style></head>
+<body>
+<div class="symbols" aria-hidden="true">π ∑ √ ∞ ∫ Δ θ λ φ Ω α β γ ÷ × ± ≤ ≥ ≠ ≈ ∈ ∏ ∂ ∇ π ∑ √ ∞ ∫ Δ θ λ φ Ω α β γ ÷ × ± ≤ ≥ ≠ ≈ ∈ ∏ ∂ ∇</div>
+<main>
+  <div class="pi">π</div>
+  <h1>Matemática, <em>a melhor matéria!</em></h1>
+  <p class="sub">Licenciando em Matemática, 7º período.</p>
+  <div class="rule"></div>
+  <p class="lead">Bem-vindo! Este espaço está nascendo para reunir materiais de estudo, exercícios resolvidos e desafios para quem quer enxergar a beleza por trás dos números. Em breve, novos conteúdos por aqui.</p>
+
+
+  <section style="text-align:left;margin-top:2.2rem;width:100%">
+    <h2 style="font-weight:normal;color:#f2c14e">GeoGebra</h2>
+    <div id="ggb" style="margin-top:.8rem;border:1px solid rgba(242,193,78,.45);border-radius:12px;overflow:hidden;background:#fff"></div>
+  </section>
+<script src="https://www.geogebra.org/apps/deployggb-element.js"></script>
+<script>
+  var params={"appName":"graphing","width":Math.min(900,innerWidth-32),"height":520,"showToolBar":true,"showAlgebraInput":true,"showMenuBar":true,"language":"pt"};
+  var applet=new GGBApplet(params,true);
+  window.addEventListener("load",function(){applet.inject('ggb');});
+</script>
+  <section class="cards">
+    <article class="card"><div class="icon">∑</div><h2>Materiais</h2><p>Resumos e anotações de aula, organizados por tema.</p></article>
+    <article class="card"><div class="icon">√</div><h2>Exercícios</h2><p>Listas comentadas, passo a passo, sem mistério.</p></article>
+    <article class="card"><div class="icon">∞</div><h2>Desafios</h2><p>Problemas para pensar, testar hipóteses e se divertir.</p></article>
+  </section>
+  <p class="formula">e<sup>iπ</sup> + 1 = 0</p>
+
+  <section style="text-align:left;margin-top:2.6rem;width:100%">
+    <h2 style="font-weight:normal;color:#f2c14e"><svg width="28" height="28" viewBox="0 0 16 16" fill="#f2c14e" aria-hidden="true" style="vertical-align:middle"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</h2>
+    <p style="margin-top:.8rem"><a href="https://github.com/lehrerNelson" target="_blank" rel="noopener" style="color:#f2c14e">github.com/lehrerNelson</a><br>
+    Conta de professor, SEED-PR.</p>
+    <p style="margin-top:.8rem"><a href="https://github.com/Junior-Unix" target="_blank" rel="noopener" style="color:#f2c14e">github.com/Junior-Unix</a><br>
+    Conta pessoal.</p>
+    <p style="margin-top:1.2rem"><a href="https://github.com/lehrerNelson/Archiv" target="_blank" rel="noopener" style="color:#f2c14e">Archiv</a><br>
+    Utilitário de linha de comando em C, sem dependências: cria e atualiza arquivos, une documentos, insere texto, criptografa e descriptografa com senha ou chave, e lê a Torá por sequências de letras equidistantes.</p>
+    <p style="margin-top:.8rem"><a href="https://github.com/Junior-Unix/ELSBibleCode" target="_blank" rel="noopener" style="color:#f2c14e">ELS Bible Code</a><br>
+    Calculadora científica que vira salto de letras na Torá, com dicionário hebraico e constantes infinitas como seed.</p>
+    <p style="margin-top:.8rem"><a href="https://github.com/lehrerNelson/ams-lab" target="_blank" rel="noopener" style="color:#f2c14e">AMS Lab</a><br>
+    Modelador guiado para alunos de Análise e Método para Sistemas: cliente, mercado, requisitos, Canvas, modelagem e MVP.</p>
+  </section>
+
+  <section style="text-align:left;margin-top:2.6rem;width:100%">
+    <p id="aviso-cadastro" style="display:none;background:#f2c14e;color:#0f2027;padding:1rem;border-radius:8px;font-weight:bold"></p></main>
+<footer>
+  Nelson Leme de Almeida Junior · Página em construção — volte logo!<br>
+  <a href="https://www.pucpr.br" target="_blank" rel="noopener" title="PUCPR" aria-label="PUCPR" style="display:inline-block;margin-top:.8rem">
+    <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Símbolo circular da PUCPR">
+      <circle cx="32" cy="32" r="30" fill="none" stroke="#f2c14e" stroke-width="2.5"/>
+      <circle cx="32" cy="32" r="23" fill="none" stroke="#f2c14e" stroke-width="1"/>
+      <text x="32" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#f2c14e">PUCPR</text>
+    </svg>
+  </a>
+  <a href="https://www.pucpr.br/biblioteca/bibliotecas-da-pucpr/" target="_blank" rel="noopener" title="Bibliotecas da PUCPR" aria-label="Bibliotecas da PUCPR" style="display:inline-block;margin:.8rem 0 0 .8rem;vertical-align:top">
+    <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Biblioteca">
+      <circle cx="32" cy="32" r="30" fill="none" stroke="#f2c14e" stroke-width="2.5"/>
+      <circle cx="32" cy="32" r="23" fill="none" stroke="#f2c14e" stroke-width="1"/>
+      <text x="32" y="34" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#f2c14e">Biblioteca</text><text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#f2c14e">PUCPR</text>
+    </svg>
+  </a>
+<a href="https://github.com/lehrerNelson" target="_blank" rel="noopener" aria-label="GitHub" style="display:inline-block;margin:.8rem 0 0 .8rem;vertical-align:top"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="#f2c14e" stroke-width="1"/><g transform="translate(20,20) scale(1.5)"><path fill="#f2c14e" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></g></svg></a>
+<a href="https://www.freebsd.org" target="_blank" rel="noopener" aria-label="FreeBSD" title="FreeBSD" style="display:inline-flex;margin:.8rem 0 0 .8rem;width:64px;height:64px;border:2.5px solid #f2c14e;border-radius:50%;background:radial-gradient(circle,transparent 22px,#f2c14e 22.5px,#f2c14e 23.5px,transparent 24px);align-items:center;justify-content:center;vertical-align:top;box-sizing:border-box"><img src="https://www.freebsd.org/favicon.ico" alt="FreeBSD" width="34" height="34" style="display:block;object-fit:contain"></a><a href="https://kernel.org" target="_blank" rel="noopener" aria-label="GNU/Linux Kernel" title="GNU/Linux Kernel" style="display:inline-flex;margin:.8rem 0 0 .8rem;width:64px;height:64px;border:2.5px solid #f2c14e;border-radius:50%;background:radial-gradient(circle,transparent 22px,#f2c14e 22.5px,#f2c14e 23.5px,transparent 24px);align-items:center;justify-content:center;vertical-align:top;box-sizing:border-box"><img src="https://www.kernel.org/theme/images/logos/favicon.png" alt="GNU/Linux Kernel - Tux" width="34" height="34" style="display:block;object-fit:contain"></a></footer>
+
+<canvas id="trig" style="position:fixed;inset:0;pointer-events:none;z-index:5"></canvas>
+<script>
+(function(){
+ var c=document.getElementById('trig'),x=c.getContext('2d'),anim=null;
+ function size(){c.width=innerWidth;c.height=innerHeight;} size(); addEventListener('resize',size);
+ var grav={x:0,y:-1};
+ addEventListener('deviceorientation',function(ev){
+   if(ev.beta===null)return;
+   var b=ev.beta*Math.PI/180,g=ev.gamma*Math.PI/180;
+   grav.x=-Math.sin(g);grav.y=-Math.sin(b)*Math.cos(g);
+   var m=Math.hypot(grav.x,grav.y)||1;grav.x/=m;grav.y/=m;
+ });
+ var mouse={x:0,y:0,moved:false},scrollFade=1,lastScroll=scrollY;
+ addEventListener('scroll',function(){scrollFade=Math.max(0,1-Math.abs(scrollY-lastScroll)/400);},{passive:true});
+ var lastTouch=0;function toqueAnim(e){if(animOn==0)return;if(Date.now()-lastTouch<300)return;var alvo=e.target;if(alvo&&alvo.closest&&alvo.closest("a,button,input,select,textarea,label,iframe"))return;var t=(e.touches&&e.touches[0])||e;if(t.clientX===undefined)return;lastTouch=Date.now();mouse.x=t.clientX;mouse.y=t.clientY;mouse.moved=false;document.dispatchEvent(new MouseEvent("click",{clientX:t.clientX,clientY:t.clientY,bubbles:true}));}addEventListener("touchstart",toqueAnim,{passive:true});addEventListener("pointerdown",function(e){if(e.pointerType==="touch"||e.pointerType==="pen")toqueAnim(e);},{passive:true});addEventListener("touchmove",function(e){var t=e.touches&&e.touches[0];if(t){mouse.x=t.clientX;mouse.y=t.clientY;mouse.moved=false;}},{passive:true});addEventListener('mousemove',function(e){mouse.x=e.clientX;mouse.y=e.clientY;mouse.moved=true;});
+ addEventListener('click',function(e){if(!animOn)return;if(e.isTrusted&&Date.now()-lastTouch<700)return;
+   lastScroll=scrollY;scrollFade=1;var cx=e.clientX,cy=e.clientY,R=110,start=performance.now();
+   if(anim)cancelAnimationFrame(anim);
+   function frame(now){
+     var t=Math.min((now-start)/4200,1),a=t*Math.PI*2;
+     x.clearRect(0,0,c.width,c.height);x.globalAlpha=(t<0.85?1:Math.max(0,(1-t)/0.15))*scrollFade;
+     if(mouse.moved){var d=Math.hypot(mouse.x-cx,mouse.y-cy);x.globalAlpha*=Math.max(0.12,1-Math.abs(d-R)/R);}
+     
+     if(window.animMode===2){
+       x.clearRect(0,0,c.width,c.height);
+       x.globalAlpha=(t<0.85?1:Math.max(0,(1-t)/0.15))*scrollFade;if(mouse.moved){var dd=Math.hypot(mouse.x-cx,mouse.y-cy);x.globalAlpha*=Math.max(0.12,1-Math.abs(dd-R)/R);}
+       x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=1.5;
+       window._heavy=window._heavy||0;var target=mouse.moved?Math.atan2(mouse.x-cx,mouse.y-cy):a*1.5;window._heavy+=(target-window._heavy)*0.012;var rot=window._heavy;
+       function proj(lat,lon){var X=Math.cos(lat)*Math.sin(lon+rot),Y=Math.sin(lat),Z=Math.cos(lat)*Math.cos(lon+rot);var tilt=0.42+0.3*Math.sin(window._heavy||0),Y2=Y*Math.cos(tilt)-Z*Math.sin(tilt);return [cx+R*X,cy-R*Y2,Z];}
+       for(var la=-60;la<=60;la+=30){x.beginPath();for(var lo=0;lo<=360;lo+=6){var q=proj(la*Math.PI/180,lo*Math.PI/180);if(lo===0)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1]);}x.stroke();}
+       for(var lo2=0;lo2<360;lo2+=30){x.beginPath();for(var la2=-90;la2<=90;la2+=6){var q2=proj(la2*Math.PI/180,lo2*Math.PI/180);if(la2===-90)x.moveTo(q2[0],q2[1]);else x.lineTo(q2[0],q2[1]);}x.stroke();}
+       x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+       for(var i=0;i<24;i++){var th=i/24*Math.PI*2,ph=Math.acos(1-2*(i+0.5)/24)-Math.PI/2;
+         var q3=proj(ph,th);if(q3[2]<0)continue;
+         var nx=(q3[0]-cx)/R,ny=(q3[1]-cy)/R;
+         x.beginPath();x.moveTo(q3[0],q3[1]);x.lineTo(q3[0]+nx*26,q3[1]+ny*26);x.stroke();
+         x.beginPath();x.arc(q3[0]+nx*26,q3[1]+ny*26,2.5,0,7);x.fill();}
+       x.fillText('1',cx+8,cy-8);x.fillText('θ='+Math.round(a*180/Math.PI)+'° φ=24°',cx-R,cy-R-18);[-60,-30,0,30,60].forEach(function(dg){var qq=proj(dg*Math.PI/180,0);x.fillText(dg+'°',cx+R+8,qq[1]+4);});x.fillText('∮ E·n̂ dA',cx-R,cy+R+34);x.beginPath();x.arc(cx,cy+R*0.72,R*0.45,Math.PI*0.15,Math.PI*(0.15+0.7*t));x.stroke();x.fillText('arco θ='+Math.round(a*180/Math.PI)+'°',cx+R*0.5,cy+R*0.95);if(mouse.moved){if(mouse.moved){var ang=Math.atan2(mouse.y-cy,mouse.x-cx),fx=cx+Math.cos(ang)*R*1.25,fy=cy+Math.sin(ang)*R*1.25;x.beginPath();x.moveTo(cx,cy);x.lineTo(fx,fy);x.stroke();x.beginPath();x.moveTo(fx,fy);x.lineTo(fx-Math.cos(ang-0.4)*18,fy-Math.sin(ang-0.4)*18);x.lineTo(fx-Math.cos(ang+0.4)*18,fy-Math.sin(ang+0.4)*18);x.closePath();x.fillStyle='#f2c14e';x.fill();x.fillText('ponta fluxo',fx+8,fy);}x.fillText('mouse raio θ='+Math.round(Math.atan2(cy-mouse.y,mouse.x-cx)*180/Math.PI)+'°',mouse.x+10,mouse.y-10);}x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*0.45*Math.cos(a),cy+R*0.72+R*0.45*Math.sin(a)*0.35);x.stroke();
+       if(t<1)anim=requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height);
+       return;
+     }
+     x.strokeStyle='#f2c14e';x.fillStyle='#f2c14e';x.lineWidth=2;
+     x.font='15px Georgia,serif';
+     x.beginPath();x.moveTo(cx-R-24,cy);x.lineTo(cx+R+24,cy);x.moveTo(cx,cy+R+24);x.lineTo(cx,cy-R-24);x.stroke();
+     x.beginPath();x.arc(cx,cy,R,0,-a,true);x.stroke();
+     var px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);
+     for(var f=0;f<3;f++){var fa=a-0.045-f*0.02,fx=cx+R*Math.cos(fa),fy=cy-R*Math.sin(fa),fh=8+Math.random()*14;
+       x.save();x.strokeStyle=f%2?'#ff7a00':'#ffd23e';x.lineWidth=2;x.beginPath();x.moveTo(fx,fy);
+       x.quadraticCurveTo(fx+grav.x*fh*0.6+3,fy+grav.y*fh*0.6,fx+grav.x*fh,fy+grav.y*fh);x.stroke();x.restore();}
+     x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
+     x.save();x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.lineTo(px,py);x.lineTo(cx,py);x.closePath();x.stroke();x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.restore();
+     x.beginPath();x.arc(px,py,4,0,7);x.fill();
+     for(var sp=0;sp<10;sp++){var sa2=Math.random()*Math.PI*2,sl=6+Math.random()*14;
+       x.save();x.strokeStyle='#ffd23e';x.lineWidth=1;x.beginPath();x.moveTo(px,py);
+       x.lineTo(px+Math.cos(sa2)*sl,py+Math.sin(sa2)*sl);x.stroke();x.restore();}
+     var labels=[['0',0],['π/6',Math.PI/6],['π/4',Math.PI/4],['π/3',Math.PI/3],['π/2',Math.PI/2],['2π/3',2*Math.PI/3],['3π/4',3*Math.PI/4],['5π/6',5*Math.PI/6],['π',Math.PI],['7π/6',7*Math.PI/6],['5π/4',5*Math.PI/4],['4π/3',4*Math.PI/3],['3π/2',3*Math.PI/2],['5π/3',5*Math.PI/3],['7π/4',7*Math.PI/4],['11π/6',11*Math.PI/6],['2π',2*Math.PI]];
+     labels.forEach(function(L){if(a>=L[1]-0.01){var lx=cx+(R+34)*Math.cos(L[1]),ly=cy-(R+34)*Math.sin(L[1]);x.fillText(L[0],lx-10,ly+5);}});
+     x.fillText('cateto adjacente = cos θ',(cx+px)/2-70,cy+30);
+     x.fillText('sen θ',px+8,(cy+py)/2);
+     x.fillText('1',(cx+px)/2, (cy+py)/2-8);x.fillText(Math.round(a*180/Math.PI)+'°',cx+10,cy-10);
+     var ca=Math.cos(a),sa=Math.sin(a),j=function(){return (Math.random()-0.5)*6;};
+     function trembling(x2,y2,label,lx,ly){
+       x.save();x.strokeStyle='#ffffff';x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cy);
+       for(var k=1;k<=8;k++)x.lineTo(cx+(x2-cx)*k/8+(Math.random()-0.5)*(2+14*k/8),cy+(y2-cy)*k/8+(Math.random()-0.5)*(2+14*k/8));
+       x.stroke();x.restore();
+       var ang=Math.atan2(y2-cy,x2-cx);
+       x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-12*Math.cos(ang-0.45),y2-12*Math.sin(ang-0.45));x.moveTo(x2,y2);x.lineTo(x2-12*Math.cos(ang+0.45),y2-12*Math.sin(ang+0.45));x.stroke();
+       x.fillText(label,lx,ly);
+     }
+     if(Math.abs(ca)>0.7){var sx=cx+R/ca;trembling(sx,cy,'sec θ',(cx+sx)/2-16,cy-8);}
+     if(Math.abs(sa)>0.7){var sy=cy-R/sa;trembling(cx,sy,'cossec θ',cx+8,(cy+sy)/2);}
+     if(Math.abs(sa)>0.7){var tx=px+(py-cy)*(ca/sa);trembling(px,py,'cotg θ',px+8,py-8);}
+     if(t<1)anim=requestAnimationFrame(frame);
+     else x.clearRect(0,0,c.width,c.height);x.globalAlpha=(t<0.85?1:Math.max(0,(1-t)/0.15))*scrollFade;
+     if(mouse.moved){var d=Math.hypot(mouse.x-cx,mouse.y-cy);x.globalAlpha*=Math.max(0.12,1-Math.abs(d-R)/R);}
+   }
+   anim=requestAnimationFrame(frame);
+ });
+})();
+</script>
+
+<button id="anim-toggle" style="position:fixed;right:1rem;bottom:1rem;z-index:10;padding:.55rem 1rem;border-radius:999px;border:1px solid #f2c14e;background:rgba(15,32,39,.85);color:#f2c14e;cursor:pointer">Animação: círculo</button>
+<script>
+  var animOn=true,animMode=1;
+  document.getElementById('anim-toggle').addEventListener('click',function(e){
+    e.stopPropagation();animMode=(animMode+1)%3;animOn=animMode!==0;
+    this.textContent='Animação: '+['desligada','círculo','esfera gaussiana'][animMode];
+  });
+</script>
+
+<div id="candle" title="Vela" style="position:fixed;top:.6rem;right:1rem;z-index:11;cursor:pointer;text-align:center;line-height:1">
+  <div id="flame" style="font-size:1.4rem;opacity:.25;transition:opacity .4s">🕯️</div>
+</div>
+<script>
+  document.getElementById('candle').addEventListener('click',function(e){
+    e.stopPropagation();
+    var f=document.getElementById('flame');
+    var on=f.style.opacity==='1';
+    f.style.opacity=on?'.25':'1';
+    document.body.style.filter=on?'':'brightness(.82) contrast(1.08)';f.style.filter=on?'':'drop-shadow(0 0 18px #ffb347) drop-shadow(0 0 42px rgba(255,150,40,.75))';f.animate(on?[]:[{transform:'scale(1) rotate(-2deg)'},{transform:'scale(1.08) rotate(2deg)'},{transform:'scale(1) rotate(-2deg)'}],{duration:900,iterations:Infinity});
+    document.body.style.textShadow=on?'':'2px 2px 6px rgba(0,0,0,.55)';
+  });
+</script>
+
+<form id="login" style="position:absolute;top:.6rem;right:3.2rem;z-index:11;display:flex;gap:.35rem">
+  <input name="id" placeholder="e-mail ou telefone" style="width:9rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
+  <input name="senha" type="password" placeholder="senha" style="width:6rem;padding:.35rem .5rem;border-radius:6px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.08);color:inherit;font-size:.85rem">
+  <button type="submit" style="padding:.35rem .7rem;border-radius:6px;border:0;background:#f2c14e;color:#0f2027;cursor:pointer;font-size:.85rem">Login</button>
+  <button type="button" id="signin" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Sign in</button><button type="button" id="redefinir" style="padding:.35rem .7rem;border-radius:6px;border:1px solid #f2c14e;background:transparent;color:#f2c14e;cursor:pointer;font-size:.85rem">Redefinir senha</button>
+</form>
+<script>
+  document.getElementById('login').addEventListener('submit',function(e){
+    e.preventDefault();
+    localStorage.setItem('matematica-login',JSON.stringify({id:this.id.value}));
+fetch('/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).then(function(r){return r.text()}).then(function(t){alert((function(m){m=m.split("\r\n\r\n").pop().split("\n\n").pop().trim();return m.indexOf('login ok')===0?(function(p){mostrarUsuario(p[1]||'',p[2]||'');return '';})(m.split('\t')):m==='email nao confirmado'?'E-mail ainda nao confirmado. Confira a caixa de entrada e o lixo eletronico/junk/spam.':m==='credenciais invalidas'?'Credenciais invalidas.':m;})(t))}).catch(function(){alert('Erro no login')});
+  });
+</script>
+
+<script>
+  (function(){
+    var link=document.querySelector('link[rel="icon"][type="image/png"]');
+    var cv=document.createElement('canvas');cv.width=cv.height=64;
+    var x=cv.getContext('2d'),t=0;
+    setInterval(function(){
+      t+=0.35;
+      var glow=0.65+0.35*Math.sin(t);
+      x.clearRect(0,0,64,64);
+      x.fillStyle='#0f2027';x.fillRect(0,0,64,64);
+      x.font='44px Georgia,serif';x.textAlign='center';x.textBaseline='middle';
+      x.shadowColor='rgba(242,193,78,'+glow+')';x.shadowBlur=14*glow;
+      x.fillStyle='#f2c14e';x.fillText('∫',32,34);
+      if(link)link.href=cv.toDataURL('image/png');
+    },120);
+  })();
+</script>
+
+
+
+
+<div id="cadastro" style="display:none;position:fixed;inset:15% 25%;z-index:30;background:#0f2027;border:1px solid #f2c14e;border-radius:14px;padding:1.5rem;color:#fff">
+<h2>Cadastro</h2>
+<form id="cadastro-form" style="display:grid;gap:.7rem">
+<input name="nome" placeholder="Nome" required><input name="sobrenome" placeholder="Sobrenome" required>
+<input name="telefone" type="tel" placeholder="Telefone (WhatsApp)" required><input name="idade" type="number" placeholder="Idade" required> placeholder=\"nome@escola.pr.gov.br\" title=\"Somente e-mail @escola.pr.gov.br\" pattern=\".+@escola\.pr\.gov\.br\">
+<input name="senha" type="password" placeholder="Senha" required><input name="confirma" type="password" placeholder="Confirme a senha" required>
+<button type="submit" style="background:#f2c14e;border:0;padding:.6rem;border-radius:8px;cursor:pointer">Cadastrar</button>
+<button type="button" id="cadastro-fechar" style="background:transparent;color:#f2c14e;border:1px solid #f2c14e;padding:.5rem;border-radius:8px;cursor:pointer">Voltar</button>
+</form><p id="cadastro-msg"></p></div>
+<script>
+document.getElementById('redefinir').addEventListener('click',function(e){e.preventDefault();var lf=document.getElementById('login');var id=(lf.id.value||'').trim();var email=id.indexOf('@')>=0?id.toLowerCase():prompt('Digite seu e-mail para redefinir a senha:');if(email)fetch('/redefinir?email='+encodeURIComponent(email)).then(function(r){return r.text()}).then(function(t){mostrarAviso('Examine sua caixa de entrada e tambem o lixo eletronico/junk/spam.')}) .catch(function(){alert('Erro ao solicitar redefinicao')});});document.getElementById('signin').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var lf=document.getElementById('login');var cf=document.getElementById('cadastro-form');var id=(lf.id.value||'').trim();if(id.indexOf('@')>=0)cf.email.value=id.toLowerCase();else if(id)cf.telefone.value=id;if(lf.senha.value){cf.senha.value=lf.senha.value;cf.confirma.value=lf.senha.value;}document.getElementById('cadastro').style.display='block';});
+document.getElementById('cadastro-fechar').addEventListener('click',function(){document.getElementById('cadastro').style.display='none';});
+document.getElementById('cadastro-form').addEventListener('submit',function(e){e.preventDefault();var f=this;if(f.senha.value!==f.confirma.value){document.getElementById('cadastro-msg').textContent='Senhas diferentes.';return;}fetch('/arquivario',{method:'POST',body:new URLSearchParams({nome:f.nome.value,sobrenome:f.sobrenome.value,idade:f.idade.value,email:f.email.value,telefone:f.telefone.value,senha:f.senha.value,casa:(f.casa?f.casa.value:"Grifinoria")})}).then(function(r){return r.text().then(function(t){if(r.ok){fetch('/cadastro',{method:'POST',body:new URLSearchParams({email:f.email.value})}).catch(function(){});mostrarAviso('Cadastro recebido! Examine sua caixa de entrada e tambem o lixo eletronico/junk/spam para confirmar o e-mail.');}else{document.getElementById('cadastro-msg').textContent='Erro: '+t.trim();}})}).catch(function(){document.getElementById('cadastro-msg').textContent='Erro ao cadastrar.'});});
+</script>
+<div id="modal-aviso" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;align-items:center;justify-content:center"><div style="background:#0f2027;color:#fff;border:2px solid #f2c14e;border-radius:12px;padding:1.5rem;max-width:90vw;width:26rem;text-align:center"><p id="modal-aviso-texto" style="font-size:1.05rem;line-height:1.5"></p><button id="modal-aviso-ok" style="background:#f2c14e;color:#0f2027;border:0;border-radius:8px;padding:.6rem 2rem;font-weight:bold;cursor:pointer">OK</button></div></div><script>function mostrarAviso(t){document.getElementById('modal-aviso-texto').textContent=t;document.getElementById('modal-aviso').style.display='flex';}document.getElementById('modal-aviso-ok').addEventListener('click',function(){document.getElementById('modal-aviso').style.display='none';document.getElementById('cadastro').style.display='none';window.scrollTo(0,0);});</script><button type=button id=btn-atualizar style="display:none">Atualizar cadastro</button><button type=button id=btn-remover style="display:none">Remover cadastro</button><script>function contaAcao(rota,extra){var b=new URLSearchParams();b.set('id',document.querySelector('#login input[name=id]').value);b.set('senha',document.querySelector('#login input[name=senha]').value);for(var k in extra)b.set(k,extra[k]);fetch(rota,{method:'POST',body:b}).then(function(r){return r.text()}).then(function(t){alert(t)});}document.getElementById('btn-atualizar').addEventListener('click',function(){contaAcao('/atualizar',{nome:prompt('Nome (vazio mantem)')||'',sobrenome:prompt('Sobrenome (vazio mantem)')||'',idade:prompt('Idade (vazio mantem)')||'',email:prompt('Novo e-mail (vazio mantem)')||'',telefone:prompt('Novo telefone (vazio mantem)')||''});});document.getElementById('btn-remover').addEventListener('click',function(){if(confirm('Remover seu cadastro? Voce perdera o acesso.'))contaAcao('/remover',{confirmar:'SIM'});});</script><div id=topo-usuario style="display:none;position:fixed;top:.6rem;right:.6rem;z-index:9998;background:rgba(15,32,39,.92);border:1px solid #f2c14e;border-radius:10px;padding:.5rem .8rem;color:#fff;font-size:1rem"><span id=topo-nome></span> <span id=topo-id style="color:#f2c14e"></span> <button type=button id=btn-logout style="background:#f2c14e;color:#0f2027;border:0;border-radius:6px;padding:.35rem .8rem;font-weight:bold;cursor:pointer">Logout</button></div><style>#cadastro{font-size:1.15rem;max-height:94vh;overflow:auto;margin:auto}#cadastro form{margin:0 auto;background:linear-gradient(160deg,#0b2a3a,#0f2027)!important;border:2px solid #f2c14e!important;border-radius:16px!important;color:#fff!important;width:min(26rem,92vw)!important;padding:1.6rem!important}#cadastro label{font-size:1.05rem}#cadastro input{display:block;width:100%;box-sizing:border-box;font-size:1.1rem;padding:.75rem;margin:.35rem 0 .9rem;border-radius:8px;border:1px solid #f2c14e;background:#fff;color:#0f2027}#cadastro button{font-size:1.1rem;padding:.75rem 1.6rem;border-radius:8px;background:#f2c14e;color:#0f2027;border:0;font-weight:bold;cursor:pointer}@media(max-width:600px){#cadastro{font-size:1.05rem}#cadastro form{width:94vw!important;padding:1.1rem!important}#cadastro input{font-size:1.05rem;padding:.7rem}}</style><script>function mostrarUsuario(id,nome){document.getElementById('topo-nome').textContent=nome;document.getElementById('topo-id').textContent=id;document.getElementById('topo-usuario').style.display='block';var f=document.getElementById('login');if(f)f.style.display='none';localStorage.setItem('usuario',JSON.stringify({id:id,nome:nome}));}document.getElementById('btn-logout').addEventListener('click',function(){localStorage.removeItem('usuario');document.getElementById('topo-usuario').style.display='none';var f=document.getElementById('login');if(f)f.style.display='';});try{var u=JSON.parse(localStorage.getItem('usuario')||'null');if(u)mostrarUsuario(u.id,u.nome);}catch(e){}</script><style>.casa-wrap{text-align:center;color:#f2c14e}.cubo-cena{width:130px;height:110px;margin:8px auto;perspective:600px}.cubo{width:110px;height:96px;margin:auto;position:relative;transform-style:preserve-3d;animation:gira-casa 14s linear infinite}.cubo-cena:hover .cubo{animation-play-state:paused}@keyframes gira-casa{to{transform:rotateY(360deg)}}.face-casa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(6,24,54,.94);border:2px solid #d3a625;color:#fff;cursor:pointer;backface-visibility:hidden;font-weight:bold}.face-casa.sel{outline:3px solid #fff}#topo-usuario{position:fixed;top:.55rem;right:3.2rem;z-index:12;display:none;align-items:center;gap:.45rem;color:#f2c14e;font-weight:bold;background:rgba(6,24,54,.85);padding:.25rem .5rem;border:1px solid #d3a625;border-radius:8px}#topo-usuario button{background:#f2c14e;color:#0f2027;border:0;border-radius:6px;padding:.3rem .7rem;font-weight:bold;cursor:pointer}.lembrar{color:#f2c14e;font-size:.75rem;display:flex;align-items:center;gap:.2rem}</style><script>(function(){var casas=["Grifinoria","Sonserina","Corvinal","Lufa-Lufa"];var cores={Grifinoria:["#740001","#d3a625"],Sonserina:["#1a472a","#aaaaaa"],Corvinal:["#0e1a40","#946b2d"],"Lufa-Lufa":["#ecb939","#000000"]};function escudo(casa,tam){var c=document.createElement("canvas");c.width=12;c.height=14;c.style.width=tam+"px";c.style.height=(tam*14/12)+"px";c.style.imageRendering="pixelated";var x=c.getContext("2d");var cor=cores[casa]||["#333","#d3a625"];for(var j=0;j<14;j++)for(var i=0;i<12;i++){var m=j<9?0:(j-8);if(i<m||i>11-m)continue;var borda=(j==0||i==m||i==11-m||j==13);x.fillStyle=borda?"#d3a625":(i<6?cor[0]:cor[1]);x.fillRect(i,j,1,1);}x.fillStyle="#fff";x.fillRect(5,4,2,5);x.fillRect(4,6,4,1);return c;}var form=document.getElementById("cadastro-form");if(form&&!form.casa){var wrap=document.createElement("div");wrap.className="casa-wrap";wrap.innerHTML="<div>Casa de Hogwarts</div>";var cena=document.createElement("div");cena.className="cubo-cena";var cubo=document.createElement("div");cubo.className="cubo";var hid=document.createElement("input");hid.type="hidden";hid.name="casa";hid.value="Grifinoria";casas.forEach(function(casa,idx){var f=document.createElement("div");f.className="face-casa"+(idx==0?" sel":"");f.style.transform="rotateY("+(idx*90)+"deg) translateZ(55px)";f.appendChild(escudo(casa,42));var s=document.createElement("span");s.textContent=casa;f.appendChild(s);f.onclick=function(){hid.value=casa;cubo.querySelectorAll(".face-casa").forEach(function(o){o.classList.remove("sel")});f.classList.add("sel");};cubo.appendChild(f);});cena.appendChild(cubo);wrap.appendChild(cena);wrap.appendChild(hid);form.insertBefore(wrap,form.lastElementChild.previousElementSibling);}try{localStorage.removeItem("usuario")}catch(e){}var login=document.getElementById("login");var topo=document.createElement("div");topo.id="topo-usuario";document.body.appendChild(topo);function mostrar(txt){var p=txt.trim().split("|");if(p.length<2)return false;topo.innerHTML="";if(p[2]&&p[2]!="-")topo.appendChild(escudo(p[2],24));var s=document.createElement("span");s.textContent=p[1];topo.appendChild(s);var b=document.createElement("button");b.textContent="Logout";b.onclick=function(){fetch("/logout",{cache:"no-store"}).then(function(){topo.style.display="none";if(login)login.style.display="";});};var bp=document.createElement("button");bp.id="btn-perfil";bp.textContent="Editar perfil";bp.onclick=function(){if(window.abrirPerfil)window.abrirPerfil()};topo.appendChild(bp);topo.appendChild(b);topo.style.display="flex";if(login)login.style.display="none";var old=document.getElementById("btn-logout");if(old)old.style.display="none";return true;}function eu(){fetch("/eu",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){if(t)mostrar(t);}).catch(function(){});}if(login){var lab=document.createElement("label");lab.className="lembrar";lab.innerHTML="<input type=checkbox id=lembrar> permanecer logado";login.appendChild(lab);login.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmediatePropagation();var f=login;var lem=document.getElementById("lembrar").checked?"1":"0";fetch("/login",{method:"POST",cache:"no-store",body:new URLSearchParams({id:f.id.value,senha:f.senha.value,lembrar:lem})}).then(function(r){return r.text().then(function(t){if(r.ok){eu();}else alert(t.trim()=="email nao confirmado"?"E-mail ainda nao confirmado. Confira a caixa de entrada e o lixo eletronico/junk/spam.":"Credenciais invalidas.");});}).catch(function(){alert("Erro de conexao.");});},true);}eu();})();</script><style>.perfil-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:30}.perfil-caixa{background:linear-gradient(160deg,#0b2a3a,#0f2027);color:#fff;border:2px solid #d3a625;border-radius:16px;padding:1.4rem;width:min(30rem,94vw);max-height:94vh;overflow:auto;font-size:1.15rem}.perfil-caixa h2{color:#f2c14e;text-align:center}.perfil-caixa label{display:block;margin:.7rem 0}.perfil-caixa input,.perfil-caixa select{width:100%;box-sizing:border-box;font-size:1.15rem;padding:.65rem;border-radius:8px;border:1px solid #d3a625}.perfil-caixa button{background:#f2c14e;color:#06244d;border:0;border-radius:8px;padding:.7rem 1rem;font-size:1.05rem;font-weight:bold;cursor:pointer;margin:.35rem .2rem}.perfil-caixa .perigo{background:#b00020;color:#fff}.admin-linha{border:1px solid #d3a625;border-radius:8px;padding:.6rem;margin:.5rem 0;font-size:1rem}</style><script>(function(){var modal=document.createElement("div");modal.className="perfil-modal";modal.innerHTML="<div class=perfil-caixa><h2>Editar perfil</h2><form id=perfil-form><label>Nome<input name=nome required></label><label>Sobrenome<input name=sobrenome></label><label>Idade<input name=idade type=number min=1 max=130 required></label><label>E-mail<input name=email type=email required></label><div id=perfil-pendente></div><label>Telefone<input name=telefone required></label><label>Casa de Hogwarts<select name=casa><option>Grifinoria</option><option>Sonserina</option><option>Corvinal</option><option>Lufa-Lufa</option></select></label><button>Salvar perfil</button><button type=button id=perfil-fechar>Fechar</button></form><div id=perfil-msg></div><hr><a href=# id=solicitar-exclusao style=display:inline-block;margin-top:.6rem;font-size:.85rem;color:#ffb3b3>Excluir perfil</a><div id=admin-area></div></div>";document.body.appendChild(modal);var form=modal.querySelector("#perfil-form");var msg=modal.querySelector("#perfil-msg");function abrir(){fetch("/perfil",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var p=t.trim().split("|");form.nome.value=p[0]=="-"?"":p[0];form.sobrenome.value=p[1]=="-"?"":p[1];form.idade.value=p[2]=="-"?"":p[2];form.email.value=p[3];form.telefone.value=p[4];form.casa.value=p[5];modal.querySelector("#perfil-pendente").textContent=p[8]&&p[8]!="-"?"Novo e-mail aguardando confirmacao: "+p[8]:"";modal.querySelector("#solicitar-exclusao").textContent=p[7]=="1"?"Exclusao ja solicitada":"Excluir perfil";modal.style.display="flex";if(p[6]=="1")admin();});}form.onsubmit=function(ev){ev.preventDefault();fetch("/perfil",{method:"POST",cache:"no-store",body:new URLSearchParams({nome:form.nome.value,sobrenome:form.sobrenome.value,idade:form.idade.value,email:form.email.value,telefone:form.telefone.value,casa:form.casa.value})}).then(function(r){return r.text().then(function(t){msg.textContent=t.trim();if(r.ok)setTimeout(function(){location.reload()},700);});});};modal.querySelector("#perfil-fechar").onclick=function(){modal.style.display="none"};modal.querySelector("#solicitar-exclusao").onclick=function(e){e.preventDefault();if(!confirm("Excluir perfil?"))return;fetch("/solicitar-exclusao",{method:"POST",cache:"no-store"}).then(function(r){return r.text()}).then(function(t){msg.textContent=t.trim();abrir();});};function admin(){var area=modal.querySelector("#admin-area");area.innerHTML="<h2>Painel admin — banco de dados</h2>";fetch("/admin/usuarios",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){t.trim().split("\n").forEach(function(linha){if(!linha)return;var p=linha.split("|");var d=document.createElement("div");d.className="admin-linha";d.textContent=p[0]+" "+p[1]+" "+p[2]+" | "+p[3]+" | "+p[4]+" | "+p[5]+" | "+p[6]+(p[7]=="1"?" | EXCLUSAO SOLICITADA":"");if(p[7]=="1"&&p[6]!="removido"){var b=document.createElement("button");b.className="perigo";b.textContent="Aprovar exclusao";b.onclick=function(){if(!confirm("Aprovar exclusao de "+p[1]+"?"))return;fetch("/admin/excluir",{method:"POST",cache:"no-store",body:new URLSearchParams({chave:p[0]})}).then(function(r){return r.text()}).then(function(x){msg.textContent=x.trim();admin();});};d.appendChild(b);}["Desbloquear|desbloquear","Confirmar e-mail|confirmar","Enviar reset|reset","Reativar|reativar"].forEach(function(x){var q=x.split("|");var bb=document.createElement("button");bb.textContent=q[0];bb.onclick=function(){if(!confirm(q[0]+" para "+p[0]+"?"))return;fetch("/admin/acao",{method:"POST",cache:"no-store",body:new URLSearchParams({chave:p[0],acao:q[1]})}).then(function(r){return r.text();}).then(function(x){msg.textContent=x.trim();admin();});};d.appendChild(bb);});var be=document.createElement("button");be.textContent="Editar dados";be.onclick=function(){var nome=prompt("Nome",p[1]);if(nome===null)return;var sob=prompt("Sobrenome",p[2]);var idade=prompt("Idade","");var em=prompt("E-mail @escola.pr.gov.br",p[3]);var te=prompt("Telefone com DDD",p[4]);var casa=prompt("Casa: Grifinoria, Sonserina, Corvinal, Lufa-Lufa ou -",p[5]);if(!confirm("Salvar dados de "+p[0]+"?"))return;fetch("/admin/acao",{method:"POST",cache:"no-store",body:new URLSearchParams({chave:p[0],acao:"editar",nome:nome,sobrenome:sob,idade:idade,email:em,telefone:te,casa:casa})}).then(function(r){return r.text();}).then(function(x){msg.textContent=x.trim();admin();});};d.appendChild(be);area.appendChild(d);});});}function botao(){var topo=document.getElementById("topo-usuario");if(topo&&topo.textContent.length>0&&!document.getElementById("btn-perfil")){var b=document.createElement("button");b.id="btn-perfil";b.textContent="Editar perfil";b.onclick=abrir;topo.insertBefore(b,topo.lastElementChild);}}window.abrirPerfil=abrir;setInterval(botao,500);})();</script><script>fetch((location.pathname.indexOf("/wasm")===0?"/wasm/main.wasm":"/main.wasm")).then(function(r){return r.arrayBuffer();}).then(function(b){return WebAssembly.instantiate(b);}).then(function(o){window.WASM_MATH=o.instance.exports;document.documentElement.dataset.wasm="ok";}).catch(function(){});</script></body>
+</html>
