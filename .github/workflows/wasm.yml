@@ -5,7 +5,7 @@ on:
   push:
     branches: [feature/wasm-container, main]
     paths:
-      - "wasm/**"
+      - "wasm-container/**"
       - "docker-compose.wasm.yml"
       - ".github/workflows/wasm.yml"
   workflow_dispatch:

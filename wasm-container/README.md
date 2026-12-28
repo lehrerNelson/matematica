@@ -17,7 +17,7 @@ o trabalho em andamento nela (`index.html`, `docker-compose.yml`,
 - `../docker-compose.wasm.yml` — compose separado (projeto
   `matematica-wasm`, porta **8091**, livre: 8080/8081/8082/8090 já são usadas).
 - `../.github/workflows/wasm.yml` — CI que builda o container e confere
-  `/`, `/matematica.js` e `/matematica.wasm` (só dispara em `wasm/**`).
+  `/`, `/matematica.js` e `/matematica.wasm` (só dispara em `wasm-container/**`).
 
 ## Rodar
 
@@ -29,9 +29,9 @@ docker compose -f docker-compose.wasm.yml up --build
 Sem Docker, com Emscripten instalado:
 
 ```sh
-emcc wasm/src/matematica.c -O2 -lm -sMODULARIZE=1 -sEXPORT_NAME=Matematica \
-  -sEXPORTED_RUNTIME_METHODS=cwrap -o wasm/web/matematica.js
-python3 -m http.server -d wasm/web 8091
+emcc wasm-container/src/matematica.c -O2 -lm -sMODULARIZE=1 -sEXPORT_NAME=Matematica \
+  -sEXPORTED_RUNTIME_METHODS=cwrap -o wasm-container/web/matematica.js
+python3 -m http.server -d wasm-container/web 8091
 ```
 
 ## Worktree (trabalhar em paralelo sem trocar de branch)

@@ -8,7 +8,7 @@ name: matematica-wasm
 services:
   wasm:
     build:
-      context: ./wasm
+      context: ./wasm-container
     image: matematica-wasm:local
     container_name: matematica-wasm
     ports:

@@ -1,5 +1,5 @@
 # Container isolado do site C/WebAssembly.
-# Contexto de build: esta pasta (wasm/). Nao usa nem altera os
+# Contexto de build: esta pasta (wasm-container/). Nao usa nem altera os
 # servicos existentes (apache/auth/arquivario/web) da main.
 
 # --- Etapa 1: compila o C para WebAssembly ---

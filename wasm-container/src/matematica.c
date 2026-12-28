@@ -1,5 +1,5 @@
 /* matematica.c - nucleo C compilado para WebAssembly (Emscripten).
- * Isolado em wasm/: nao altera nenhum arquivo existente da main.
+ * Isolado em wasm-container/: nao altera nenhum arquivo existente da main.
  * Funcoes exportadas sao chamadas do JavaScript via cwrap (ver web/index.html). */
 #include <math.h>
 #include <stdlib.h>
