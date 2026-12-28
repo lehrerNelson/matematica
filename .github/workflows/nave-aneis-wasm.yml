@@ -1,0 +1,31 @@
+name: Nave entre Anéis (Wasm)
+"on":
+  push:
+    branches: [feature/nave-aneis-wasm, main]
+    paths:
+      - "jogos/nave-aneis-wasm/**"
+      - ".github/workflows/nave-aneis-wasm.yml"
+  pull_request:
+    paths:
+      - "jogos/nave-aneis-wasm/**"
+      - ".github/workflows/nave-aneis-wasm.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar-e-testar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jogos/nave-aneis-wasm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar clang e lld (alvo wasm32)
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Compilar o núcleo C para WebAssembly e testar
+        run: make teste
+      - name: Publicar o jogo jogável (página + nave.wasm)
+        uses: actions/upload-artifact@v4
+        with:
+          name: nave-aneis-web
+          path: jogos/nave-aneis-wasm/web/
