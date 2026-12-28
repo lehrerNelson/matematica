@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quake shareware (Qwasm)</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#e5e7eb;font-family:monospace}
+#picker{padding:18px;text-align:center}#picker h1{color:#f97316;margin:.2rem}
+#picker p{max-width:560px;margin:.6rem auto;line-height:1.45}
+button{background:#f97316;color:#111;border:0;border-radius:999px;padding:.55rem 1.3rem;font-weight:bold;cursor:pointer}
+button:disabled{background:#4b5563;color:#d1d5db;cursor:default}
+#canvas{display:none;width:100%;height:100%;background:#000}
+#status{color:#39ff6a;min-height:1.2em}</style></head><body>
+<div id="picker">
+<h1>QUAKE</h1>
+<p>Engine Qwasm (GPL) rodando no seu navegador. Por licenca, o jogo
+nao vem embutido: selecione o seu <b>PAK0.PAK</b> da distribuicao
+shareware oficial do Quake. O arquivo fica somente neste navegador
+(IndexedDB) e nao e enviado ao servidor.</p>
+<p><input type="file" id="pak" accept=".pak,.PAK"></p>
+<p><button id="start" disabled>Jogar</button></p>
+<p id="status"></p>
+<p><a href="QUAKE.md" style="color:#fbbf24">licenca e fonte da engine</a></p>
+</div>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<script>
+var statusEl=document.getElementById('status');
+var startBtn=document.getElementById('start');
+function abreIDB(cb){var req=indexedDB.open('/id1',21);
+req.onupgradeneeded=function(){req.result.createObjectStore('FILE_DATA')};
+req.onsuccess=function(){cb(req.result)};
+req.onerror=function(){statusEl.textContent='IndexedDB indisponivel'}}
+function temPak(){abreIDB(function(db){
+var tx=db.transaction('FILE_DATA','readonly');
+var get=tx.objectStore('FILE_DATA').get('/id1/pak0.pak');
+get.onsuccess=function(){if(get.result){startBtn.disabled=false;
+statusEl.textContent='PAK0.PAK salvo neste navegador.'}}})}
+document.getElementById('pak').onchange=function(e){
+var f=e.target.files[0];if(!f)return;
+f.arrayBuffer().then(function(buf){
+var bytes=new Uint8Array(buf);
+var cab=String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3]);
+if(cab!=='PACK'){statusEl.textContent='Arquivo invalido: nao e um PAK.';return}
+abreIDB(function(db){var tx=db.transaction('FILE_DATA','readwrite');
+var st=tx.objectStore('FILE_DATA');
+st.put({timestamp:new Date(),mode:16877},'/id1');
+st.put({timestamp:new Date(),mode:33188,contents:bytes},'/id1/pak0.pak');
+tx.oncomplete=function(){startBtn.disabled=false;
+statusEl.textContent='PAK0.PAK guardado neste navegador. Pode jogar.'};
+tx.onerror=function(){statusEl.textContent='Erro ao guardar o PAK.'}})})};
+startBtn.onclick=function(){
+document.getElementById('picker').style.display='none';
+var cv=document.getElementById('canvas');cv.style.display='block';cv.focus();
+window.Module={canvas:cv,
+print:function(t){console.log(t)},
+printErr:function(t){console.error(t)},
+setStatus:function(t){console.log(t)}};
+var s=document.createElement('script');s.src='index.js';
+document.body.appendChild(s)};
+temPak();
+</script></body></html>
