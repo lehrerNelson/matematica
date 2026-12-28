@@ -9,4 +9,5 @@ COPY --from=build /src/server /srv/server
 COPY --from=build /src/main.wasm /srv/main.wasm
 COPY --from=build /src/index.html /srv/index.html
 COPY --from=build /src/favicon.png /srv/favicon.png
+USER nobody
 CMD ["/srv/server"]

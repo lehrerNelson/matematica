@@ -22,6 +22,9 @@ services:
     networks: [interna]
   webassembly:
     build: ./wasm
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     networks: [interna]
 networks: {interna: {}}
 volumes: {dados: {}, pgdados: {}}
