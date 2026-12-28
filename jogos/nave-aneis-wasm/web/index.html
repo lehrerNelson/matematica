@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nave entre Anéis — treino Wasm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07101f;color:#eaf4ff;font-family:system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:16px}h1{margin:4px 0;font-size:28px}
+p{color:#b9cce0}.palco{position:relative}canvas{width:100%;height:auto;display:block;background:#87b7dd;border:2px solid #2b4a6b;border-radius:14px}
+#hud{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#hud span{background:#10263f;border:1px solid #2b4a6b;border-radius:999px;padding:6px 12px}
+#painel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(4,12,24,.55);border-radius:14px;padding:20px}
+#painel[hidden]{display:none}button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 22px;background:#ffc83d;color:#231a00;cursor:pointer}
+button:hover{background:#ffd766}.toque{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.toque button{background:#173453;color:#eaf4ff;min-width:56px;touch-action:none;user-select:none}
+kbd{background:#173453;border-radius:5px;padding:1px 6px}
+</style>
+</head>
+<body><main>
+<h1>🛸 Nave entre Anéis</h1>
+<p>Treino original: pilote entre os prédios e atravesse os anéis dourados em sequência. O núcleo do jogo roda em WebAssembly (C compilado); toda a arte é desenhada por código, sem imagens externas.</p>
+<div id="hud" aria-live="polite">
+<span>⭐ Pontos <b id="pontos">0</b></span><span>⭕ Anéis <b id="aneis">0/24</b></span>
+<span>⏱️ Tempo <b id="tempo">80</b>s</span><span>🛡️ Casco <b id="casco">100</b>%</span>
+<span>🚀 Velocidade <b id="vel">0</b></span><span>🏁 Nível <b id="nivel">1</b></span></div>
+<div class="palco">
+<canvas id="tela" width="960" height="540" aria-label="Jogo Nave entre Anéis"></canvas>
+<div id="painel"><h2 id="titulo">Pronto para decolar?</h2><p id="texto">Setas ou WASD pilotam · Shift turbo · Ctrl/Espaço freio · P pausa · R reinicia · M som</p>
+<button id="acao" type="button">Decolar</button></div>
+</div>
+<div class="toque" aria-label="Controles de toque">
+<button data-bit="1" type="button">◀</button><button data-bit="4" type="button">▲</button>
+<button data-bit="8" type="button">▼</button><button data-bit="2" type="button">▶</button>
+<button data-bit="16" type="button">Turbo</button><button data-bit="32" type="button">Freio</button></div>
+<p>Anel atravessado: +100 a +200 pontos e +4s. Anel perdido: −3s. Bater num prédio danifica o casco. Complete os 24 anéis antes do tempo acabar.</p>
+</main>
+<script>
+'use strict';
+const tela=document.getElementById('tela'),ctx=tela.getContext('2d');
+const W=tela.width,H=tela.height,$=id=>document.getElementById(id);
+let wasm=null,modo='carregando',nivel=1,teclas=new Set(),toque=0,ultimo=0;
+let anelVisto=0,colisoesVistas=0,recado='',recadoAte=0,som=true,audio=null;
+function bip(freq,dur){if(!som)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';
+ g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
+ o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur);}catch(e){}}
+function entrada(){let b=toque;const t=c=>teclas.has(c);
+ if(t('ArrowLeft')||t('KeyA'))b|=1;if(t('ArrowRight')||t('KeyD'))b|=2;
+ if(t('ArrowUp')||t('KeyW'))b|=4;if(t('ArrowDown')||t('KeyS'))b|=8;
+ if(t('ShiftLeft')||t('ShiftRight'))b|=16;if(t('ControlLeft')||t('Space'))b|=32;return b;}
+function mostrar(titulo,texto,botao){$('titulo').textContent=titulo;$('texto').textContent=texto;
+ $('acao').textContent=botao;$('painel').hidden=false;}
+function esconder(){$('painel').hidden=true;}
+function comecar(n){nivel=n;wasm.iniciar(nivel,(Date.now()%100000)+nivel*7919);
+ anelVisto=0;colisoesVistas=0;modo='jogando';esconder();bip(660,.15);}
+$('acao').addEventListener('click',()=>{if(!wasm)return;
+ if(modo==='concluido')comecar(nivel+1);else if(modo==='pausado'){modo='jogando';esconder();}else comecar(modo==='fim'?nivel:1);});
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
+ teclas.add(e.code);
+ if(e.code==='KeyM')som=!som;
+ if(e.code==='KeyR'&&wasm)comecar(nivel);
+ if((e.code==='KeyP'||e.code==='Escape')&&wasm){if(modo==='jogando'){modo='pausado';mostrar('Pausa','Respire. O treino espera por você.','Continuar');}
+  else if(modo==='pausado'){modo='jogando';esconder();}}
+ if(e.code==='Enter'&&wasm&&modo!=='jogando')$('acao').click();});
+addEventListener('keyup',e=>teclas.delete(e.code));
+document.querySelectorAll('.toque button').forEach(b=>{const bit=+b.dataset.bit;
+ const liga=e=>{e.preventDefault();toque|=bit;},desliga=()=>{toque&=~bit;};
+ b.addEventListener('pointerdown',liga);b.addEventListener('pointerup',desliga);
+ b.addEventListener('pointerleave',desliga);b.addEventListener('pointercancel',desliga);});
+function projetar(x,y,z,camX,camY,naveZ){const dz=z-naveZ,s=540/(dz+24);
+ return{x:W/2+(x-camX)*s,y:H*.64-(y-camY)*s,s,dz};}
+function poligono(pontos,cor){ctx.beginPath();pontos.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ ctx.closePath();ctx.fillStyle=cor;ctx.fill();}
+function desenhar(){if(!wasm)return;
+ const nx=wasm.get_x(),ny=wasm.get_y(),nz=wasm.get_z(),camX=nx*.55,camY=ny*.45+6;
+ const ceu=ctx.createLinearGradient(0,0,0,H);ceu.addColorStop(0,'#6fb7e8');ceu.addColorStop(.62,'#cfe9f7');ceu.addColorStop(.63,'#5d7d5a');ceu.addColorStop(1,'#33513a');
+ ctx.fillStyle=ceu;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(845,72,34,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.85)';
+ for(let i=0;i<9;i++){const cx=((i*173-(nz*1.2)%1100)+1100)%1100-70,cy=38+(i%4)*34;
+  ctx.beginPath();ctx.ellipse(cx,cy,44,13,0,0,7);ctx.ellipse(cx+28,cy+4,32,10,0,0,7);ctx.fill();}
+ /* rua central com faixas em perspectiva */
+ poligono([{x:W/2-300,y:H},{x:W/2+300,y:H},{x:W/2+34,y:H*.64},{x:W/2-34,y:H*.64}],'#46515c');
+ ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
+ for(let i=0;i<14;i++){const z=nz+((i*28-(nz%28)+28)%392),a=projetar(0,0,z,camX,camY,nz),b=projetar(0,0,z+12,camX,camY,nz);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+ const mem=new Float32Array(wasm.memory.buffer);
+ const pp=wasm.predios_ptr()/4,totalP=wasm.total_predios(),lista=[];
+ for(let i=0;i<totalP;i++){const o=pp+i*5,p={x:mem[o],z:mem[o+1],l:mem[o+2],a:mem[o+3],d:mem[o+4],i};
+  if(p.z+p.d>nz-8&&p.z<nz+760)lista.push(p);}
+ lista.sort((a,b)=>b.z-a.z);
+ const cores=['#8d6e63','#607d8b','#78909c','#a1887f','#546e7a','#90a4ae'];
+ for(const p of lista){const x1=p.x-p.l/2,x2=p.x+p.l/2;
+  const f1=projetar(x1,0,p.z,camX,camY,nz),f2=projetar(x2,0,p.z,camX,camY,nz);
+  const t1=projetar(x1,p.a,p.z,camX,camY,nz),t2=projetar(x2,p.a,p.z,camX,camY,nz);
+  const b1=projetar(x1,p.a,p.z+p.d,camX,camY,nz),b2=projetar(x2,p.a,p.z+p.d,camX,camY,nz);
+  poligono([t1,t2,b2,b1],'#37474f');poligono([f1,f2,t2,t1],cores[p.i%cores.length]);
+  const larg=f2.x-f1.x,alt=f1.y-t1.y;
+  if(larg>16&&alt>18){const cols=Math.max(2,Math.floor(larg/18)),linhas=Math.max(2,Math.floor(alt/22));
+   for(let c=0;c<cols;c++)for(let l=0;l<linhas;l++){
+    ctx.fillStyle=((p.i*31+c*7+l*13)%5===0)?'#ffe082':'rgba(220,240,255,.8)';
+    ctx.fillRect(f1.x+4+c*(larg-8)/cols,t1.y+5+l*(alt-10)/linhas,Math.max(2,larg/cols-6),Math.max(2,alt/linhas-7));}}}
+ const ap=wasm.aneis_ptr()/4,totalA=wasm.total_aneis(),atual=wasm.get_anel_atual();
+ for(let i=totalA-1;i>=0;i--){const o=ap+i*5,estado=mem[o+4],c=projetar(mem[o],mem[o+1],mem[o+2],camX,camY,nz);
+  if(c.dz<-6||c.dz>760)continue;const r=Math.max(3,mem[o+3]*c.s);
+  ctx.beginPath();ctx.ellipse(c.x,c.y,r,r*.94,0,0,7);
+  ctx.lineWidth=Math.max(2,r*.13);
+  ctx.strokeStyle=estado===1?'rgba(80,220,130,.85)':estado===2?'rgba(230,80,80,.55)':i===atual?'#ffc83d':'rgba(70,200,230,.75)';
+  ctx.stroke();
+  if(i===atual&&estado===0){ctx.beginPath();ctx.ellipse(c.x,c.y,r+7+Math.sin(performance.now()/180)*3,(r+7)*.94,0,0,7);
+   ctx.lineWidth=2;ctx.strokeStyle='rgba(255,200,61,.65)';ctx.stroke();
+   /* seta-guia para o anel atual */
+   const sx=W/2+(nx-camX)*14,sy=H*.64-(ny-camY)*14,ang=Math.atan2(c.y-sy,c.x-sx);
+   if(Math.hypot(c.x-sx,c.y-sy)>r+70){ctx.save();ctx.translate(sx+Math.cos(ang)*74,sy+Math.sin(ang)*74);ctx.rotate(ang);
+    ctx.fillStyle='#ffc83d';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-8);ctx.lineTo(-8,8);ctx.closePath();ctx.fill();ctx.restore();}}}
+ /* nave original desenhada por codigo, com inclinacao lateral */
+ const sx=W/2+(nx-camX)*14,sy=H*.64-(ny-camY)*14;
+ ctx.save();ctx.translate(sx,sy);ctx.rotate(wasm.get_vel_x()*.018);
+ const turbo=entrada()&16,chama=turbo?34:20+Math.sin(performance.now()/60)*4;
+ poligono([{x:-8,y:16},{x:8,y:16},{x:0,y:16+chama}],turbo?'#ff7043':'#ffb74d');
+ poligono([{x:0,y:-34},{x:13,y:8},{x:42,y:24},{x:18,y:18},{x:10,y:22},{x:-10,y:22},{x:-18,y:18},{x:-42,y:24},{x:-13,y:8}],'#e8f2fb');
+ poligono([{x:0,y:-34},{x:10,y:4},{x:-10,y:4}],'#29b6f6');
+ ctx.fillStyle='#1565c0';ctx.beginPath();ctx.ellipse(0,-8,7,13,0,0,7);ctx.fill();
+ ctx.fillStyle='#ff5252';ctx.beginPath();ctx.arc(-38,22,4,0,7);ctx.arc(38,22,4,0,7);ctx.fill();
+ if(wasm.get_invulneravel()>0&&Math.floor(performance.now()/110)%2===0){
+  ctx.strokeStyle='rgba(255,82,82,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,48,0,7);ctx.stroke();}
+ ctx.restore();
+ if(recado&&performance.now()<recadoAte){ctx.font='bold 30px system-ui';ctx.textAlign='center';
+  ctx.fillStyle='rgba(4,12,24,.55)';const w=ctx.measureText(recado).width+36;
+  ctx.fillRect(W/2-w/2,26,w,46);ctx.fillStyle='#fff';ctx.fillText(recado,W/2,59);}
+ $('pontos').textContent=wasm.get_pontos();
+ $('aneis').textContent=wasm.get_passados()+' certos · '+(wasm.get_anel_atual())+'/24';
+ $('tempo').textContent=Math.max(0,Math.ceil(wasm.get_tempo()));
+ $('casco').textContent=Math.max(0,Math.round(wasm.get_casco()));
+ $('vel').textContent=Math.round(wasm.get_velocidade()*3.6)+' km/h';
+ $('nivel').textContent=wasm.get_nivel();}
+function quadro(agora){requestAnimationFrame(quadro);if(!wasm)return;
+ const dt=Math.min(.05,(agora-ultimo)/1000||0);ultimo=agora;
+ if(modo==='jogando'){wasm.passo(dt,entrada());
+  if(wasm.get_anel_atual()!==anelVisto){anelVisto=wasm.get_anel_atual();
+   const ev=wasm.get_ultimo_evento();
+   recado=ev>0?'⭕ Anel! +4s':ev===-1?'Anel perdido −3s':recado;recadoAte=performance.now()+1600;
+   bip(ev>0?880:220,.18);}
+  if(wasm.get_colisoes()!==colisoesVistas){colisoesVistas=wasm.get_colisoes();
+   recado='💥 Colisão! Casco danificado';recadoAte=performance.now()+1800;bip(120,.3);}
+  const est=wasm.get_estado();
+  if(est===1){modo='concluido';bip(1046,.35);
+   mostrar('🏆 Treino concluído!','Pontos: '+wasm.get_pontos()+' · Anéis certos: '+wasm.get_passados()+'/24 · Casco: '+Math.round(wasm.get_casco())+'%','Próximo nível');}
+  else if(est===2){modo='fim';bip(160,.45);
+   mostrar('Fim do treino','Pontos: '+wasm.get_pontos()+' · Anéis certos: '+wasm.get_passados()+'/24. Tente de novo!','Tentar de novo');}}
+ desenhar();}
+(async()=>{try{const r=await fetch('nave.wasm');if(!r.ok)throw new Error(r.status);
+  const {instance}=await WebAssembly.instantiate(await r.arrayBuffer(),{});
+  wasm=instance.exports;wasm.iniciar(1,42);modo='menu';
+  mostrar('Pronto para decolar?','Atravesse os 24 anéis dourados entre os prédios. Setas/WASD pilotam, Shift turbo, Espaço freio.','Decolar');
+ }catch(e){modo='erro';
+  mostrar('Falta compilar o Wasm','Execute make nesta pasta (ou baixe o artefato do GitHub Actions) e sirva a pasta web/ por HTTP. Veja o README.','Entendi');}
+ requestAnimationFrame(quadro);})();
+</script>
+</body></html>
