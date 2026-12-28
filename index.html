@@ -105,8 +105,8 @@
  });
  var mouse={x:0,y:0,moved:false},scrollFade=1,lastScroll=scrollY;
  addEventListener('scroll',function(){scrollFade=Math.max(0,1-Math.abs(scrollY-lastScroll)/400);},{passive:true});
- addEventListener('mousemove',function(e){mouse.x=e.clientX;mouse.y=e.clientY;mouse.moved=true;});
- addEventListener('click',function(e){if(!animOn)return;
+ var lastTouch=0;function toqueAnim(e){if(animOn==0)return;if(Date.now()-lastTouch<300)return;var alvo=e.target;if(alvo&&alvo.closest&&alvo.closest("a,button,input,select,textarea,label,iframe"))return;var t=(e.touches&&e.touches[0])||e;if(t.clientX===undefined)return;lastTouch=Date.now();mouse.x=t.clientX;mouse.y=t.clientY;mouse.moved=false;document.dispatchEvent(new MouseEvent("click",{clientX:t.clientX,clientY:t.clientY,bubbles:true}));}addEventListener("touchstart",toqueAnim,{passive:true});addEventListener("pointerdown",function(e){if(e.pointerType==="touch"||e.pointerType==="pen")toqueAnim(e);},{passive:true});addEventListener("touchmove",function(e){var t=e.touches&&e.touches[0];if(t){mouse.x=t.clientX;mouse.y=t.clientY;mouse.moved=false;}},{passive:true});addEventListener('mousemove',function(e){mouse.x=e.clientX;mouse.y=e.clientY;mouse.moved=true;});
+ addEventListener('click',function(e){if(!animOn)return;if(e.isTrusted&&Date.now()-lastTouch<700)return;
    lastScroll=scrollY;scrollFade=1;var cx=e.clientX,cy=e.clientY,R=110,start=performance.now();
    if(anim)cancelAnimationFrame(anim);
    function frame(now){
