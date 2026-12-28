@@ -3,11 +3,7 @@ services:
     image: httpd:alpine
     ports: ["8000:80"]
     volumes: ["./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro"]
-    depends_on: [web, auth]
-    networks: [interna]
-  web:
-    build: ./web
-    volumes: ["./:/srv/site:ro"]
+    depends_on: [webassembly, auth, arquivario]
     networks: [interna]
   auth:
     build: ./auth
