@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matemática em C/WebAssembly — Prof. Nelson</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;line-height:1.5}
+label{display:block;margin:.6rem 0}input{width:7rem;padding:.3rem}button{padding:.4rem 1rem}
+#saida{background:#f4f4f4;padding:1rem;white-space:pre-wrap;border-radius:.5rem}
+</style>
+</head>
+<body>
+<h1>Matemática em C → WebAssembly</h1>
+<p>Os cálculos rodam no navegador, em código C (<code>wasm-container/src/matematica.c</code>)
+compilado com Emscripten. Nenhum arquivo do site atual foi alterado.</p>
+<p id="status">Carregando WebAssembly…</p>
+<label>a <input id="a" type="number" value="12"></label>
+<label>b <input id="b" type="number" value="18"></label>
+<label>c <input id="c" type="number" value="-10"></label>
+<button id="calcular" disabled>Calcular</button>
+<pre id="saida" aria-live="polite"></pre>
+<script src="matematica.js"></script>
+<script>
+Matematica().then(function (M) {
+  var mdc = M.cwrap('mdc', 'number', ['number', 'number']);
+  var mmc = M.cwrap('mmc', 'number', ['number', 'number']);
+  var fatorial = M.cwrap('fatorial', 'number', ['number']);
+  var ehPrimo = M.cwrap('eh_primo', 'number', ['number']);
+  var fibonacci = M.cwrap('fibonacci', 'number', ['number']);
+  var discriminante = M.cwrap('discriminante', 'number', ['number', 'number', 'number']);
+  document.getElementById('status').textContent = 'WebAssembly pronto.';
+  var botao = document.getElementById('calcular');
+  botao.disabled = false;
+  botao.addEventListener('click', function () {
+    var a = Number(document.getElementById('a').value);
+    var b = Number(document.getElementById('b').value);
+    var c = Number(document.getElementById('c').value);
+    var d = discriminante(a, b, c);
+    var raizes = 'sem raízes reais';
+    if (a !== 0 && d >= 0) {
+      raizes = 'x1=' + ((-b + Math.sqrt(d)) / (2 * a)) +
+               ', x2=' + ((-b - Math.sqrt(d)) / (2 * a));
+    }
+    document.getElementById('saida').textContent =
+      'mdc(' + a + ',' + b + ') = ' + mdc(a, b) + '\n' +
+      'mmc(' + a + ',' + b + ') = ' + mmc(a, b) + '\n' +
+      a + '! = ' + fatorial(a) + '\n' +
+      a + ' é primo? ' + (ehPrimo(a) ? 'sim' : 'não') + '\n' +
+      'fibonacci(' + a + ') = ' + fibonacci(a) + '\n' +
+      'Δ de ' + a + 'x²+' + b + 'x+' + c + ' = ' + d + ' (' + raizes + ')';
+  });
+}).catch(function (e) {
+  document.getElementById('status').textContent = 'Erro ao carregar o Wasm: ' + e;
+});
+</script>
+</body>
+</html>
