@@ -1,0 +1,39 @@
+name: wasm-container
+
+# So roda quando algo do Wasm muda: nao interfere nos demais fluxos.
+on:
+  push:
+    branches: [feature/wasm-container, main]
+    paths:
+      - "wasm/**"
+      - "docker-compose.wasm.yml"
+      - ".github/workflows/wasm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build do container (C -> WebAssembly -> nginx)
+        run: docker compose -f docker-compose.wasm.yml build
+      - name: Sobe o container
+        run: docker compose -f docker-compose.wasm.yml up -d
+      - name: Confere pagina, JS e Wasm
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8091/ >/dev/null && break
+            sleep 2
+          done
+          curl -fsS http://localhost:8091/ | grep -q "WebAssembly"
+          curl -fsSI http://localhost:8091/matematica.js | head -1
+          curl -fsSI http://localhost:8091/matematica.wasm | grep -i "application/wasm"
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose -f docker-compose.wasm.yml logs
+      - name: Derruba o container
+        if: always()
+        run: docker compose -f docker-compose.wasm.yml down -v
