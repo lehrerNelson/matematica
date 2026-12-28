@@ -205,7 +205,7 @@
   document.getElementById('login').addEventListener('submit',function(e){
     e.preventDefault();
     localStorage.setItem('matematica-login',JSON.stringify({id:this.id.value}));
-fetch('/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).then(function(r){return r.text()}).then(function(t){alert(t.trim()==='login ok'?'Login realizado!':t)}).catch(function(){alert('Erro no login')});
+fetch('/login',{method:'POST',body:new URLSearchParams({id:this.id.value,senha:this.senha.value})}).then(function(r){return r.text()}).then(function(t){alert((function(m){m=m.split("\r\n\r\n").pop().split("\n\n").pop().trim();return m==='login ok'?'Login realizado!':m==='email nao confirmado'?'E-mail ainda nao confirmado. Confira a caixa de entrada e o lixo eletronico/junk/spam.':m==='credenciais invalidas'?'Credenciais invalidas.':m;})(t))}).catch(function(){alert('Erro no login')});
   });
 </script>
 
