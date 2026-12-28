@@ -26,5 +26,11 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     networks: [interna]
+  games:
+    build: ./games
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [interna]
 networks: {interna: {}}
 volumes: {dados: {}, pgdados: {}}
