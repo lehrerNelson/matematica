@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "matematica",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "matematica",
+      "Username": "nelson",
+      "SSLMode": "prefer",
+      "Shared": true
+    }
+  }
+}

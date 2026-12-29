@@ -32,5 +32,27 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     networks: [interna]
+    # pgAdmin privado: so via Codespace (porta Private), nunca publico.
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    restart: unless-stopped
+    depends_on: [postgres]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-almeida.junior.nelson@escola.pr.gov.br}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?defina PGADMIN_DEFAULT_PASSWORD no .env}
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:80/misc/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
 networks: {interna: {}}
-volumes: {dados: {}, pgdados: {}}
+volumes: {dados: {}, pgdados: {}, pgadmin_data: {}}
