@@ -1,0 +1,83 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?defina SITE_DOMAIN no .env}
+      ACME_EMAIL: ${ACME_EMAIL:?defina ACME_EMAIL no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [apache]
+    networks: [interna]
+    mem_limit: 96m
+    logging: &log
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  apache:
+    restart: unless-stopped
+    ports: !override []
+    depends_on: !override [webassembly, auth, arquivario]
+    mem_limit: 128m
+    logging: *log
+  auth:
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+    mem_limit: 96m
+    logging: *log
+  arquivario:
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+    mem_limit: 96m
+    logging: *log
+  postgres:
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - effective_cache_size=256MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=30
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 384m
+    logging: *log
+  webassembly:
+    restart: unless-stopped
+    mem_limit: 96m
+    logging: *log
+  games:
+    restart: unless-stopped
+    mem_limit: 96m
+    logging: *log
+  pgadmin:
+    profiles: ["admin"]
+    ports:
+      - "127.0.0.1:5050:80"
+    environment:
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "True"
+      PGADMIN_CONFIG_PROXY_X_FOR_COUNT: "0"
+      PGADMIN_CONFIG_PROXY_X_PROTO_COUNT: "0"
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: "0"
+      PGADMIN_CONFIG_PROXY_X_PORT_COUNT: "0"
+      PGADMIN_CONFIG_PROXY_X_PREFIX_COUNT: "0"
+    mem_limit: 448m
+    logging: *log
+volumes:
+  caddy_data: {}
+  caddy_config: {}
