@@ -2,7 +2,7 @@ services:
   apache:
     image: httpd:alpine
     ports: ["8000:80"]
-    volumes: ["./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro"]
+    volumes: ["./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro", "./musicas:/usr/local/apache2/htdocs/musicas:ro"]
     depends_on: [webassembly, auth, arquivario, pgadmin]
     networks: [interna]
   auth:
