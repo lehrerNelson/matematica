@@ -251,7 +251,8 @@ document.getElementById('cadastro-form').addEventListener('submit',function(e){e
     var cubo = document.querySelector('.cubo');
     if (!cena || !cubo) return;
     var casas = ['Grifinoria', 'Sonserina', 'Corvinal', 'Lufa-Lufa'];
-    var angulo = 0, inicio = 0, base = 0, arrastando = false;
+    var angulo = 0, inicio = 0, base = 0;
+    var arrastando = false, pausadoAte = 0;
     cubo.style.animation = 'none';
     cena.style.cursor = 'grab';
     cena.style.touchAction = 'none';
@@ -265,6 +266,13 @@ document.getElementById('cadastro-form').addEventListener('submit',function(e){e
         cubo.querySelectorAll('.face-casa').forEach(function (f, j) {
             f.classList.toggle('sel', j === i);
         });
+    }
+    function girar() {
+        if (!arrastando && Date.now() > pausadoAte) {
+            angulo = (angulo + 0.25) % 360;
+            mostrar();
+        }
+        requestAnimationFrame(girar);
     }
     cena.addEventListener('pointerdown', function (e) {
         arrastando = true;
@@ -283,10 +291,12 @@ document.getElementById('cadastro-form').addEventListener('submit',function(e){e
         angulo = Math.round(angulo / 90) * 90;
         mostrar();
         escolher();
+        pausadoAte = 0;
         cena.style.cursor = 'grab';
     });
     mostrar();
     escolher();
+    girar();
 })();
 </script>
 </body>
