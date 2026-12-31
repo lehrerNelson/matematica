@@ -1,2 +1,2 @@
 /* games: vazio */
-void vazio(void){}
+void vazio(void) {}
