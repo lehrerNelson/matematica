@@ -61,7 +61,8 @@ static int valido(const char *e) {
     return strchr(e, '@') != 0;
 }
 static void sql(const char *q, char *out, size_t z) {
-    out[0] = 0;
+    if (out && z)
+        out[0] = 0;
     char cmd[4096];
     snprintf(cmd, sizeof cmd,
              "PGPASSWORD=$POSTGRES_PASSWORD psql -h postgres -U $POSTGRES_USER -d $POSTGRES_DB "
@@ -70,9 +71,11 @@ static void sql(const char *q, char *out, size_t z) {
     FILE *f = popen(cmd, "r");
     if (!f)
         return;
-    fgets(out, z, f);
+    if (out && z)
+        fgets(out, z, f);
     pclose(f);
-    out[strcspn(out, "\n")] = 0;
+    if (out && z)
+        out[strcspn(out, "\n")] = 0;
 }
 void tok_put(char *e, char *t, char *tipo) {
     char q[1024], ee[512], et[256], out[64];
