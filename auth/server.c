@@ -986,10 +986,53 @@ int main() {
                         fclose(bf);
                     }
                 }
-                sendall(
-                    c,
-                    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<h1>E-mail "
-                    "confirmado!</h1><p>Seu cadastro foi confirmado. Ja pode fazer login.</p>\n");
+                char casa[64] = "-";
+                snprintf(q, sizeof q,
+                         "SELECT COALESCE(casa,'-') FROM cadastros WHERE email='%s'", ee);
+                sql(q, casa, sizeof casa);
+                const char *cor1 = "#0b2a3a", *cor2 = "#f2c14e";
+                if (!strcmp(casa, "Grifinoria")) {
+                    cor1 = "#740001";
+                    cor2 = "#d3a625";
+                } else if (!strcmp(casa, "Sonserina")) {
+                    cor1 = "#1a472a";
+                    cor2 = "#aaaaaa";
+                } else if (!strcmp(casa, "Corvinal")) {
+                    cor1 = "#0e1a40";
+                    cor2 = "#946b2d";
+                } else if (!strcmp(casa, "Lufa-Lufa")) {
+                    cor1 = "#ecb939";
+                    cor2 = "#000000";
+                }
+                char pagina[4096];
+                snprintf(
+                    pagina, sizeof pagina,
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n"
+                    "<!doctype html><html lang=pt-BR><head><meta charset=utf-8>"
+                    "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                    "<meta http-equiv=refresh content='3;url=/'>"
+                    "<title>E-mail confirmado</title><style>"
+                    "body{margin:0;min-height:100vh;display:flex;align-items:center;"
+                    "justify-content:center;background:radial-gradient(circle at 50%% 35%%,"
+                    "#17394a,#0f2027 65%%);color:#fff;font-family:Georgia,serif}"
+                    "main{text-align:center;padding:2.5rem;width:min(25rem,90vw)}"
+                    ".linha{height:1px;margin:1.4rem auto;width:78%%;background:"
+                    "linear-gradient(90deg,transparent,#d3a625,transparent)}"
+                    ".escudo{width:92px;height:108px;margin:auto;display:flex;"
+                    "align-items:center;justify-content:center;font-size:2.4rem;color:#fff;"
+                    "background:linear-gradient(90deg,%s 50%%,%s 50%%);"
+                    "clip-path:polygon(50%% 0,100%% 12%%,100%% 62%%,50%% 100%%,0 62%%,0 12%%);"
+                    "filter:drop-shadow(0 0 12px rgba(211,166,37,.35))}"
+                    "h1{color:#f2c14e;font-weight:normal;letter-spacing:.03em}"
+                    ".casa{color:#f2c14e;letter-spacing:.18em;text-transform:uppercase}"
+                    "p{line-height:1.6;color:#e8e2d4}</style></head><body><main>"
+                    "<div class=linha></div><div class=escudo>+</div>"
+                    "<p class=casa>%s</p><h1>E-mail confirmado!</h1>"
+                    "<p>Seu cadastro foi confirmado. Ja pode fazer login.</p>"
+                    "<p>Voltando em 3 segundos...</p><div class=linha></div>"
+                    "</main></body></html>",
+                    cor1, cor2, casa);
+                sendall(c, pagina);
             } else
                 sendall(c, "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; "
                            "charset=utf-8\r\n\r\ntoken invalido\n");
